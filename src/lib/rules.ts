@@ -125,6 +125,33 @@ export async function getReferenceMeta(): Promise<ReferenceMetaRow[]> {
   return rows;
 }
 
+export interface Versions {
+  /** Полная дата оригинала: «2023-07-12» */
+  original: string;
+  /** Компактный формат для имён файлов: «230712» */
+  originalCompact: string;
+  /** Версия перевода: «1.0.1» */
+  translation: string;
+  /** Имя PDF-файла: «EHBA-rulest-230712-ru-1.0.1.pdf» */
+  pdfFilename: string;
+}
+
+export async function getVersions(): Promise<Versions> {
+  const rows = await getReferenceMeta();
+  const rawOriginal =
+    rows.find((r) => /версия оригинала/i.test(r.label))?.value ?? '';
+  const rawTranslation =
+    rows.find((r) => /версия перевода/i.test(r.label))?.value ?? '';
+
+  const original = parseMetaValue(rawOriginal).text.trim();
+  const translation = parseMetaValue(rawTranslation).text.trim();
+  // «2023-07-12» → «230712» (YYMMDD)
+  const originalCompact = original.replace(/-/g, '').slice(2);
+  const pdfFilename = `EHBA-rulest-${originalCompact}-ru-${translation}.pdf`;
+
+  return { original, originalCompact, translation, pdfFilename };
+}
+
 export interface GlossaryTerm {
   term: string;
   def: string;

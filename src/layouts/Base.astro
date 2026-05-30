@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import { getVersions } from '../lib/rules';
+
+const versions = await getVersions();
 
 interface Props {
   title: string;
@@ -136,8 +139,7 @@ const ogImage = new URL(image, Astro.site).href;
 
     <footer class="site-footer">
       <div class="container">
-        Официальные правила байк-поло (EHBA), версия 230712 · перевод на
-        русский.
+        Официальные правила байк-поло (EHBA), версия {versions.originalCompact} · перевод на русский.
       </div>
     </footer>
 
