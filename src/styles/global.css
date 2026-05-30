@@ -1171,4 +1171,28 @@ mark.hl {
   .cards {
     grid-template-columns: 1fr;
   }
+
+  :root {
+    --header-h: 96px;
+  }
+  .site-header .container {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+  .brand {
+    flex: 1;
+    order: 1;
+  }
+  .theme-toggle {
+    order: 2;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+  .nav a {
+    padding: 5px 9px;
+  }
 }
