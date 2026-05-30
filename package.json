@@ -7,7 +7,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "start:prod": "astro preview --host 0.0.0.0 --port ${PORT:-3000}",
+    "start:prod": "sirv dist --host 0.0.0.0 --port ${PORT:-3000}",
     "astro": "astro",
     "check": "astro check",
     "format": "prettier --write .",
@@ -17,7 +17,8 @@
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/ibm-plex-mono": "^5.2.7",
     "@fontsource/ibm-plex-sans": "^5.2.8",
-    "astro": "^5.6.1"
+    "astro": "^5.6.1",
+    "sirv-cli": "^3.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
