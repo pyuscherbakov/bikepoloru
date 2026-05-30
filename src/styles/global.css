@@ -951,7 +951,7 @@ mark.hl {
    весом ради читабельности, визуальный якорь — на номере (.rule-no). */
 .prose h3.rule-clause,
 .prose h4.rule-clause {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--text);
   line-height: var(--lh-snug);
 }
@@ -976,6 +976,23 @@ mark.hl {
 }
 .prose li::marker {
   color: var(--accent-line);
+}
+.prose li > ul,
+.prose li > ol {
+  padding-left: 20px;
+  margin: 4px 0;
+}
+.prose li > ul > li {
+  list-style-type: circle;
+}
+.prose li > ul > li::marker {
+  color: var(--text-faint);
+}
+.prose li > ul > li > ul > li {
+  list-style-type: square;
+}
+.prose li > ul > li > ul > li::marker {
+  color: var(--text-faint);
 }
 .prose a {
   color: var(--accent-ink);
