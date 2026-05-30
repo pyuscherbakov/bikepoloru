@@ -453,11 +453,13 @@ main {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--sp-4);
 }
 .rule-list a {
   position: relative;
   display: flex;
+  height: 100%;
   align-items: center;
   gap: var(--sp-4);
   background: var(--card);
