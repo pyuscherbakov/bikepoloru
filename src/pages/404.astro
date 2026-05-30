@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404 — страница не найдена">
+  <div class="not-found">
+    <div class="not-found__code mono">404</div>
+    <h1 class="not-found__title">Страница не найдена</h1>
+    <p class="not-found__text">
+      Возможно, ссылка устарела или адрес введён с ошибкой.
+    </p>
+    <div class="not-found__actions">
+      <a class="btn" href="/">На главную</a>
+      <a class="btn btn-ghost" href="/rules">Правила</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .not-found {
+    padding: clamp(64px, 12vw, 128px) 0;
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .not-found__code {
+    font-size: clamp(6rem, 20vw, 10rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.18;
+    letter-spacing: -0.04em;
+    margin-bottom: -0.1em;
+    user-select: none;
+  }
+
+  .not-found__title {
+    font-size: clamp(1.5rem, 4vw, var(--fs-2xl));
+    letter-spacing: -0.02em;
+    margin-bottom: var(--sp-4);
+  }
+
+  .not-found__text {
+    color: var(--text-soft);
+    font-size: var(--fs-md);
+    max-width: 36ch;
+    margin: 0 auto var(--sp-8);
+  }
+
+  .not-found__actions {
+    display: flex;
+    gap: var(--sp-3);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+</style>
