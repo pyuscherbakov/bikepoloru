@@ -1,0 +1,508 @@
+---
+import Base from './Base.astro';
+import {
+  getRuleSections,
+  getReferenceMeta,
+  parseMetaValue,
+  sectionOrder,
+  sectionTitle,
+} from '../lib/rules';
+
+interface Props {
+  title: string;
+  /** Описание для мета-тегов (SEO/шеринг). */
+  description?: string;
+  /** id активного раздела (entry.id) или 'glossary'. */
+  activeId?: string;
+  /** Подсвечивать термины глоссария в тексте (выкл. на самой странице глоссария). */
+  enableTerms?: boolean;
+}
+
+const { title, description, activeId, enableTerms = true } = Astro.props;
+const sections = await getRuleSections();
+const meta = await getReferenceMeta();
+---
+
+<Base title={title} description={description} wide>
+  <div class="rules-layout">
+    <aside class="rules-sidebar">
+      <div class="rules-sidebar__top">
+        <div class="side__search">
+          <svg
+            class="s-ico"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="rules-search"
+            type="search"
+            placeholder="Поиск по всем правилам…"
+            autocomplete="off"
+            aria-label="Поиск по всем разделам правил"
+          />
+          <button class="s-clear" type="button" aria-label="Очистить поиск">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <p class="search-count" aria-live="polite"></p>
+      </div>
+
+      <div class="rules-sidebar__scroll">
+        <nav class="rules-nav">
+          <p class="rules-sidebar__heading">Разделы правил</p>
+          <ul>
+            {
+              sections.map((entry) => (
+                <li>
+                  <a
+                    href={`/rules/${entry.id}`}
+                    class={entry.id === activeId ? 'is-active' : undefined}
+                    aria-current={entry.id === activeId ? 'page' : undefined}
+                  >
+                    <span class="rule-num">{sectionOrder(entry.id)}</span>
+                    <span>{sectionTitle(entry.body, entry.id)}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a
+                href="/rules/glossary"
+                class={activeId === 'glossary' ? 'is-active' : undefined}
+                aria-current={activeId === 'glossary' ? 'page' : undefined}
+              >
+                <span class="rule-num">§</span>
+                <span>Глоссарий</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        {
+          meta.length > 0 && (
+            <div class="rules-meta">
+              <p class="rules-sidebar__heading">О переводе</p>
+              <dl>
+                {meta.map(({ label, value }) => {
+                  const { text, href } = parseMetaValue(value);
+                  return (
+                    <div class="rules-meta__row">
+                      <dt>{label}</dt>
+                      <dd>
+                        {href ? (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {text}
+                          </a>
+                        ) : (
+                          text
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          )
+        }
+      </div>
+    </aside>
+
+    <div class="rules-content">
+      <div class="search-results" hidden></div>
+      <slot />
+    </div>
+
+    <aside class="toc" aria-label="Содержание страницы">
+      <p class="toc__heading">На этой странице</p>
+      <nav class="toc__list"></nav>
+    </aside>
+  </div>
+
+  <script is:inline define:vars={{ enableTerms }}>
+    (function () {
+      const content = document.querySelector('.rules-content .prose');
+      if (!content) return;
+
+      /* ---------- 1. Всплывающие подсказки терминов ---------- */
+      // Термины тянем лениво из /glossary-terms.json, чтобы не инлайнить
+      // весь глоссарий в HTML каждой страницы правил.
+      if (enableTerms) {
+        fetch('/glossary-terms.json')
+          .then((r) => r.json())
+          .then((terms) => {
+            if (Array.isArray(terms) && terms.length) initTerms(terms);
+          })
+          .catch(() => {});
+      }
+
+      function initTerms(terms) {
+        const defMap = new Map();
+        const sorted = terms
+          .slice()
+          .sort((a, b) => b.term.length - a.term.length);
+        for (const t of sorted) defMap.set(t.term.toLowerCase(), t.def);
+
+        const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const pattern = sorted.map((t) => esc(t.term)).join('|');
+        let re;
+        try {
+          re = new RegExp(
+            '(?<![\\p{L}\\d])(' + pattern + ')(?![\\p{L}\\d])',
+            'giu',
+          );
+        } catch (e) {
+          re = new RegExp('\\b(' + pattern + ')\\b', 'gi');
+        }
+
+        const skip = new Set(['A', 'SCRIPT', 'STYLE', 'MARK', 'CODE', 'TH']);
+        const walker = document.createTreeWalker(
+          content,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode(n) {
+              if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+              let p = n.parentElement;
+              while (p && p !== content) {
+                if (skip.has(p.tagName) || p.classList.contains('term'))
+                  return NodeFilter.FILTER_REJECT;
+                p = p.parentElement;
+              }
+              return NodeFilter.FILTER_ACCEPT;
+            },
+          },
+        );
+        const textNodes = [];
+        let n;
+        while ((n = walker.nextNode())) textNodes.push(n);
+
+        for (const node of textNodes) {
+          const text = node.nodeValue;
+          re.lastIndex = 0;
+          if (!re.test(text)) continue;
+          re.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let last = 0,
+            m;
+          while ((m = re.exec(text))) {
+            const start = m.index,
+              word = m[1];
+            if (start > last)
+              frag.appendChild(
+                document.createTextNode(text.slice(last, start)),
+              );
+            const span = document.createElement('span');
+            span.className = 'term';
+            span.textContent = word;
+            span.dataset.def = defMap.get(word.toLowerCase()) || '';
+            span.dataset.term = word;
+            span.setAttribute('tabindex', '0');
+            frag.appendChild(span);
+            last = start + word.length;
+          }
+          if (last < text.length)
+            frag.appendChild(document.createTextNode(text.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        }
+
+        const tip = document.createElement('div');
+        tip.className = 'tooltip';
+        tip.innerHTML =
+          '<span class="tooltip__term"></span><span class="tooltip__body"></span>';
+        document.body.appendChild(tip);
+        const tTerm = tip.querySelector('.tooltip__term');
+        const tBody = tip.querySelector('.tooltip__body');
+        let hideTimer;
+
+        function show(el) {
+          clearTimeout(hideTimer);
+          tTerm.textContent = el.dataset.term;
+          tBody.textContent = el.dataset.def;
+          tip.style.left = '0px';
+          tip.style.top = '0px';
+          tip.classList.add('show');
+          const r = el.getBoundingClientRect();
+          const tw = tip.offsetWidth,
+            th = tip.offsetHeight;
+          let left = r.left + r.width / 2 - tw / 2;
+          left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+          let top = r.bottom + 8;
+          if (top + th > window.innerHeight - 12) top = r.top - th - 8;
+          tip.style.left = left + 'px';
+          tip.style.top = top + 'px';
+        }
+        function hide() {
+          hideTimer = setTimeout(() => tip.classList.remove('show'), 80);
+        }
+        content.addEventListener('mouseover', (e) => {
+          const t = e.target.closest('.term');
+          if (t) show(t);
+        });
+        content.addEventListener('mouseout', (e) => {
+          if (e.target.closest('.term')) hide();
+        });
+        content.addEventListener('focusin', (e) => {
+          const t = e.target.closest('.term');
+          if (t) show(t);
+        });
+        content.addEventListener('focusout', (e) => {
+          if (e.target.closest('.term')) hide();
+        });
+        tip.addEventListener('mouseover', () => clearTimeout(hideTimer));
+        tip.addEventListener('mouseout', hide);
+      }
+
+      /* ---------- 2. Правое оглавление + scroll-spy ---------- */
+      const tocList = document.querySelector('.toc__list');
+      const tocAside = document.querySelector('.toc');
+      if (tocList) {
+        const heads = Array.from(content.querySelectorAll('h2[id], h3[id]'));
+        if (heads.length < 2) {
+          if (tocAside) tocAside.style.display = 'none';
+        } else {
+          const links = new Map();
+          for (const h of heads) {
+            const a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.className = h.tagName === 'H3' ? 'toc__a toc__sub' : 'toc__a';
+            const txt = h.textContent.trim();
+            const mm = txt.match(/^([\d.]+)\s+(.*)$/);
+            if (mm) {
+              const num = document.createElement('span');
+              num.className = 'tnum';
+              num.textContent = mm[1];
+              a.appendChild(num);
+              a.appendChild(document.createTextNode(mm[2]));
+            } else {
+              a.textContent = txt;
+            }
+            tocList.appendChild(a);
+            links.set(h.id, a);
+          }
+          const spy = new IntersectionObserver(
+            (entries) => {
+              for (const en of entries) {
+                if (en.isIntersecting) {
+                  links.forEach((l) => l.classList.remove('is-active'));
+                  const a = links.get(en.target.id);
+                  if (a) a.classList.add('is-active');
+                }
+              }
+            },
+            { rootMargin: '-80px 0px -70% 0px', threshold: 0 },
+          );
+          heads.forEach((h) => spy.observe(h));
+        }
+      }
+
+      /* ---------- 3. Глобальный поиск по всем разделам ---------- */
+      const input = document.getElementById('rules-search');
+      const countEl = document.querySelector('.search-count');
+      const resultsEl = document.querySelector('.search-results');
+      const clearBtn = document.querySelector('.side__search .s-clear');
+      const contentBox = document.querySelector('.rules-content');
+      const layoutBox = document.querySelector('.rules-layout');
+
+      if (input && resultsEl) {
+        const MAX = 40;
+        let index = null;
+        let loading = null;
+
+        const esc = (s) =>
+          s.replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+              })[c],
+          );
+
+        // Нормализация для поиска: нижний регистр + схлопывание ё→е с обеих
+        // сторон, чтобы «ё» и «е» не различались. split/join меняет символ 1:1
+        // и сохраняет длину строки, поэтому позиции подсветки в snippet() не съезжают.
+        const norm = (s) => s.toLowerCase().split('ё').join('е');
+
+        function loadIndex() {
+          if (index) return Promise.resolve(index);
+          if (!loading) {
+            loading = fetch('/search-index.json')
+              .then((r) => r.json())
+              .then((data) => {
+                index = data;
+                return data;
+              })
+              .catch(() => {
+                index = [];
+                return index;
+              });
+          }
+          return loading;
+        }
+
+        // Подсветка вхождения запроса + обрезка длинного текста вокруг него.
+        function snippet(text, q) {
+          const low = norm(text);
+          let pos = low.indexOf(q);
+          let start = 0;
+          let prefix = '';
+          if (pos > 48) {
+            start = pos - 32;
+            prefix = '…';
+          }
+          let slice = text.slice(start, start + 180);
+          let suffix = start + 180 < text.length ? '…' : '';
+          // Перерасчёт позиции внутри среза.
+          const sLow = norm(slice);
+          let out = '';
+          let i = 0;
+          let idx;
+          while ((idx = sLow.indexOf(q, i)) !== -1) {
+            out +=
+              esc(slice.slice(i, idx)) +
+              '<mark class="hl">' +
+              esc(slice.slice(idx, idx + q.length)) +
+              '</mark>';
+            i = idx + q.length;
+          }
+          out += esc(slice.slice(i));
+          return prefix + out + suffix;
+        }
+
+        function render(items, q, total) {
+          if (!items.length) {
+            resultsEl.innerHTML =
+              '<p class="search-empty">По запросу «' +
+              esc(q) +
+              '» ничего не найдено</p>';
+            return;
+          }
+          const summary =
+            '<p class="sr-summary">Найдено: <b>' +
+            total +
+            (total >= MAX ? '+' : '') +
+            '</b></p>';
+          const html = items
+            .map((e) => {
+              const href = '/rules/' + e.s + (e.a ? '#' + e.a : '');
+              const num = e.n
+                ? '<span class="sr-num mono">' + esc(e.n) + '</span>'
+                : '';
+              return (
+                '<a class="sr-item" href="' +
+                href +
+                '">' +
+                '<span class="sr-head">' +
+                num +
+                '<span class="sr-sec">' +
+                esc(e.st) +
+                '</span></span>' +
+                '<span class="sr-text">' +
+                snippet(e.t, q) +
+                '</span>' +
+                '</a>'
+              );
+            })
+            .join('');
+          resultsEl.innerHTML = summary + html;
+        }
+
+        function showResultsMode(on) {
+          resultsEl.hidden = !on;
+          if (!on) resultsEl.innerHTML = '';
+          if (contentBox) contentBox.classList.toggle('is-searching', on);
+          if (layoutBox) layoutBox.classList.toggle('is-searching', on);
+        }
+
+        async function run() {
+          const q = norm(input.value.trim());
+          const wrap = input.closest('.side__search');
+          if (q.length < 2) {
+            if (wrap) wrap.classList.remove('has-val');
+            countEl.textContent = '';
+            showResultsMode(false);
+            return;
+          }
+          if (wrap) wrap.classList.add('has-val');
+          const data = await loadIndex();
+          // Запрос мог измениться, пока грузился индекс.
+          if (norm(input.value.trim()) !== q) return;
+
+          const hits = [];
+          for (const e of data) {
+            if (norm(e.t).includes(q) || (e.n && e.n.includes(q))) {
+              hits.push(e);
+              if (hits.length >= MAX) break;
+            }
+          }
+          countEl.textContent = '';
+          render(hits, q, hits.length);
+          showResultsMode(true);
+        }
+
+        input.addEventListener('input', run);
+        input.addEventListener('focus', loadIndex);
+        if (clearBtn)
+          clearBtn.addEventListener('click', () => {
+            input.value = '';
+            run();
+            input.focus();
+          });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            input.value = '';
+            run();
+          } else if (e.key === 'Enter') {
+            const first = resultsEl.querySelector('.sr-item');
+            if (first) {
+              e.preventDefault();
+              window.location.href = first.getAttribute('href');
+            }
+          } else if (e.key === 'ArrowDown') {
+            const first = resultsEl.querySelector('.sr-item');
+            if (first) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        });
+        // Стрелки для навигации по результатам.
+        resultsEl.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          const items = Array.from(resultsEl.querySelectorAll('.sr-item'));
+          const i = items.indexOf(document.activeElement);
+          e.preventDefault();
+          if (e.key === 'ArrowDown') {
+            (items[i + 1] || items[0]).focus();
+          } else if (i <= 0) {
+            input.focus();
+          } else {
+            items[i - 1].focus();
+          }
+        });
+      }
+    })();
+  </script>
+</Base>

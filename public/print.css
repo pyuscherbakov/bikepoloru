@@ -1,0 +1,152 @@
+/* Стили печатной версии правил.
+   Загружаются Paged.js при сборке постраничного вида и применяются при печати
+   в PDF. Используются преимущественно селекторы по тегам, чтобы Paged.js
+   корректно применял разрывы страниц к исходному контенту. */
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm;
+
+  @bottom-center {
+    content: counter(page) ' / ' counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+  @top-right {
+    content: 'Правила байк-поло · EHBA 230712';
+    font-size: 8pt;
+    color: #999;
+  }
+}
+
+/* Титульная страница — без колонтитулов. */
+@page :first {
+  @top-right {
+    content: '';
+  }
+  @bottom-center {
+    content: '';
+  }
+}
+
+#render {
+  font-family: 'PT Serif', Georgia, 'Times New Roman', serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #111;
+}
+
+.cover {
+  text-align: center;
+  padding-top: 70mm;
+  break-after: page;
+}
+.cover h1 {
+  font-size: 30pt;
+  margin: 0 0 12pt;
+  border: none;
+}
+.cover .subtitle {
+  font-size: 13pt;
+  color: #555;
+}
+.cover .version {
+  margin-top: 24pt;
+  font-size: 10pt;
+  color: #888;
+}
+.cover-meta {
+  margin: 28pt auto 0;
+  border-collapse: collapse;
+  font-size: 9pt;
+  color: #555;
+  text-align: left;
+}
+.cover-meta th {
+  padding: 2pt 12pt 2pt 0;
+  font-weight: 600;
+  color: #888;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.cover-meta td {
+  padding: 2pt 0;
+}
+
+/* Каждый раздел правил начинается с новой страницы. */
+#render article {
+  break-before: page;
+}
+
+#render h1 {
+  font-size: 20pt;
+  margin: 0 0 14pt;
+  padding-bottom: 6pt;
+  border-bottom: 1.5pt solid #111;
+}
+#render h2 {
+  font-size: 14pt;
+  margin: 16pt 0 6pt;
+  break-after: avoid;
+}
+#render h3 {
+  font-size: 11.5pt;
+  margin: 10pt 0 4pt;
+  break-after: avoid;
+}
+#render h4 {
+  font-size: 11pt;
+  margin: 8pt 0 4pt;
+  color: #333;
+  break-after: avoid;
+}
+#render ul {
+  padding-left: 16pt;
+  margin: 4pt 0;
+}
+#render li {
+  margin: 2pt 0;
+  orphans: 2;
+  widows: 2;
+}
+#render p {
+  orphans: 2;
+  widows: 2;
+}
+#render img {
+  max-width: 100%;
+  height: auto;
+}
+#render table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 9.5pt;
+  margin: 8pt 0;
+}
+#render th,
+#render td {
+  border: 0.5pt solid #999;
+  padding: 3pt 5pt;
+  text-align: left;
+  vertical-align: top;
+}
+#render th {
+  background: #f0f0f0;
+}
+#render blockquote {
+  margin: 8pt 0;
+  padding: 4pt 10pt;
+  border-left: 2pt solid #999;
+  color: #444;
+  font-size: 10pt;
+}
+#render a {
+  color: #111;
+  text-decoration: none;
+}
+
+@media print {
+  .print-toolbar {
+    display: none !important;
+  }
+}

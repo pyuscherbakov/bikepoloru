@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import RulesLayout from '../../layouts/RulesLayout.astro';
+import {
+  getRuleSections,
+  sectionTitle,
+  sectionDescription,
+} from '../../lib/rules';
+
+export async function getStaticPaths() {
+  const sections = await getRuleSections();
+  return sections.map((entry, i) => {
+    const prev = sections[i - 1];
+    const next = sections[i + 1];
+    return {
+      params: { slug: entry.id },
+      props: { entry, prev, next },
+    };
+  });
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const title = sectionTitle(entry.body, entry.id);
+const description = sectionDescription(entry.body, entry.id);
+---
+
+<RulesLayout
+  title={`${title} — Правила байк-поло`}
+  description={description}
+  activeId={entry.id}
+>
+  <article class="prose">
+    <Content />
+  </article>
+
+  <nav class="pager">
+    {
+      prev ? (
+        <a href={`/rules/${prev.id}`}>← {sectionTitle(prev.body, prev.id)}</a>
+      ) : (
+        <a href="/rules">← Все разделы</a>
+      )
+    }
+    {
+      next ? (
+        <a href={`/rules/${next.id}`}>{sectionTitle(next.body, next.id)} →</a>
+      ) : (
+        <a href="/rules/glossary">Справочник →</a>
+      )
+    }
+  </nav>
+</RulesLayout>

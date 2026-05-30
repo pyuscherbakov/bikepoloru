@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+
+// Прямое скачивание готового PDF-файла из public/.
+// Файл генерируется вручную на странице /rules/pdf-source
+// (кнопка «Скачать PDF» → «Сохранить как PDF») и кладётся сюда.
+const pdfHref = '/EHBA-rulest-230712-ru-1.0.0.pdf';
+const pdfName = 'EHBA-rulest-230712-ru-1.0.0.pdf';
+---
+
+<Base
+  title="Скачать PDF — Правила байк-поло"
+  description="Скачать официальные правила байк-поло (EHBA, версия 230712) на русском языке одним файлом PDF для печати и чтения офлайн."
+>
+  <section class="pdf-download">
+    <h1>Скачивание PDF</h1>
+    <p>Файл с правилами должен начать скачиваться автоматически.</p>
+    <p>
+      Если этого не произошло —
+      <a id="pdf-link" href={pdfHref} download={pdfName}>скачайте его вручную</a
+      >.
+    </p>
+  </section>
+
+  <script is:inline define:vars={{ pdfHref, pdfName }}>
+    // Сразу инициируем скачивание файла при заходе на страницу.
+    const link = document.createElement('a');
+    link.href = pdfHref;
+    link.download = pdfName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  </script>
+</Base>

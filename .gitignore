@@ -1,0 +1,17 @@
+# build output
+dist/
+# generated types
+.astro/
+# изображения правил: зеркалятся из rules/images интеграцией copy-rule-images
+public/images/
+# dependencies
+node_modules/
+# logs
+npm-debug.log*
+# environment
+.env
+.env.production
+# macOS
+.DS_Store
+# editor
+.idea/

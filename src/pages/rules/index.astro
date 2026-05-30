@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import RulesLayout from '../../layouts/RulesLayout.astro';
+import {
+  getRuleSections,
+  sectionTitle,
+  sectionDescription,
+} from '../../lib/rules';
+
+const sections = await getRuleSections();
+const first = sections[0];
+if (!first) {
+  throw new Error('Не найдено ни одного раздела правил');
+}
+const { Content } = await render(first);
+const title = sectionTitle(first.body, first.id);
+const description = sectionDescription(first.body, first.id);
+---
+
+<RulesLayout
+  title={`${title} — Правила байк-поло`}
+  description={description}
+  activeId={first.id}
+>
+  <article class="prose">
+    <Content />
+  </article>
+</RulesLayout>

@@ -1,0 +1,10 @@
+# build output
+dist/
+# generated types
+.astro/
+# зеркалируемые интеграцией изображения правил
+public/images/
+# dependencies
+node_modules/
+# lockfile
+package-lock.json

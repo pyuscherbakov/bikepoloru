@@ -1,0 +1,183 @@
+---
+import { render } from 'astro:content';
+import {
+  getRuleSections,
+  getReference,
+  getReferenceMeta,
+  parseMetaValue,
+} from '../../lib/rules';
+
+// Генератор печатной версии: открой эту страницу в браузере, нажми
+// «Скачать PDF» → «Сохранить как PDF» и положи файл в
+// public/EHBA-rulest-230712-ru-1.0.0.pdf. Его раздаёт страница /rules/pdf.
+const sections = await getRuleSections();
+const reference = await getReference();
+const meta = await getReferenceMeta();
+
+const sectionContents = await Promise.all(
+  sections.map(async (entry) => (await render(entry)).Content),
+);
+const ReferenceContent = reference ? (await render(reference)).Content : null;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Правила байк-поло — генератор PDF</title>
+    <style>
+      body {
+        margin: 0;
+        background: #525659;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      .print-toolbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 20px;
+        background: #1c2029;
+        color: #e6e8ec;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+      }
+      .print-toolbar a {
+        color: #a4abb8;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .print-toolbar a:hover {
+        color: #fff;
+      }
+      .print-toolbar .spacer {
+        margin-left: auto;
+      }
+      .print-toolbar button {
+        background: #ff5a3c;
+        color: #fff;
+        border: none;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .print-toolbar button:hover {
+        background: #ff7a62;
+      }
+      .print-toolbar .hint {
+        font-size: 13px;
+        color: #7d8694;
+      }
+
+      /* Источник контента скрыт — Paged.js перенесёт его в постраничный вид. */
+      #source {
+        display: none;
+      }
+
+      /* Отступ под фиксированную панель в экранном предпросмотре. */
+      .pagedjs_pages {
+        margin-top: 64px;
+        padding-bottom: 40px;
+      }
+      .loading {
+        color: #cfd3da;
+        text-align: center;
+        padding: 120px 20px;
+        font-size: 16px;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+        .pagedjs_pages {
+          margin-top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-toolbar">
+      <a href="/rules">← К правилам</a>
+      <span class="hint"
+        >Нажмите «Скачать PDF», сохраните как PDF и положите файл в
+        public/EHBA-rulest-230712-ru-1.0.0.pdf.</span
+      >
+      <span class="spacer"></span>
+      <button id="download" type="button">📄 Скачать PDF</button>
+    </div>
+
+    <div id="render"><p class="loading">Готовим печатную версию…</p></div>
+
+    <!-- Источник: те же разделы, что и на сайте, плюс справочник. -->
+    <div id="source">
+      <div class="cover">
+        <h1>Правила байк-поло</h1>
+        <div class="subtitle">Официальные правила EHBA</div>
+        <div class="version">Версия 230712 · перевод на русский</div>
+        {
+          meta.length > 0 && (
+            <table class="cover-meta">
+              <tbody>
+                {meta.map(({ label, value }) => {
+                  const { text, href } = parseMetaValue(value);
+                  return (
+                    <tr>
+                      <th>{label}</th>
+                      <td>{href ? <a href={href}>{text}</a> : text}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )
+        }
+      </div>
+      {
+        sectionContents.map((Content) => (
+          <article>
+            <Content />
+          </article>
+        ))
+      }
+      {
+        ReferenceContent && (
+          <article>
+            <ReferenceContent />
+          </article>
+        )
+      }
+    </div>
+
+    <script>
+      import { Previewer } from 'pagedjs';
+
+      const source = document.getElementById('source');
+      const renderTo = document.getElementById('render');
+
+      async function buildPages() {
+        if (!source || !renderTo) return;
+        const content = source.innerHTML;
+        renderTo.innerHTML = '';
+        const previewer = new Previewer();
+        await previewer.preview(content, ['/print.css'], renderTo);
+        // Оборачиваем для применения печатных классов из print.css.
+        renderTo.classList.add('paged-content');
+      }
+
+      document.getElementById('download')?.addEventListener('click', () => {
+        window.print();
+      });
+
+      buildPages();
+    </script>
+  </body>
+</html>

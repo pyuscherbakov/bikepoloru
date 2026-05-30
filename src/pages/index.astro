@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRuleSections, sectionOrder, sectionTitle } from '../lib/rules';
+
+const sections = await getRuleSections();
+---
+
+<Base
+  title="Байк-поло: правила"
+  description="Официальные правила хардкорт байк-поло (EHBA) на русском языке: команды и экипировка, ход игры, нарушения, штрафы, глоссарий терминов и версия для печати в PDF."
+>
+  <section class="hero">
+    <h1>Правила</h1>
+    <p>
+      Официальные правила игры в байк-поло на русском языке
+      <br />(версия <a
+        href="https://www.eurobikepolo.com/"
+        target="_blank"
+        rel="noopener noreferrer">European Hardcourt Bikepolo Association</a
+      >)
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="/rules">Читать</a>
+      <a class="btn btn-ghost" href="/rules/pdf">Скачать PDF</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">Разделы правил</h2>
+  <ul class="rule-list">
+    {
+      sections.map((entry) => (
+        <li>
+          <a href={`/rules/${entry.id}`}>
+            <span class="rule-num">{sectionOrder(entry.id)}</span>
+            <span>{sectionTitle(entry.body, entry.id)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

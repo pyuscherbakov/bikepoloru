@@ -1,0 +1,22 @@
+---
+import { render } from 'astro:content';
+import RulesLayout from '../../layouts/RulesLayout.astro';
+import { getReference } from '../../lib/rules';
+
+const reference = await getReference();
+if (!reference) {
+  throw new Error('Не найден glossary.md в коллекции правил');
+}
+const { Content } = await render(reference);
+---
+
+<RulesLayout
+  title="Глоссарий — Правила байк-поло"
+  description="Глоссарий терминов байк-поло: расшифровка понятий правил EHBA и англо-русский словарь нарушений."
+  activeId="glossary"
+  enableTerms={false}
+>
+  <article class="prose">
+    <Content />
+  </article>
+</RulesLayout>
