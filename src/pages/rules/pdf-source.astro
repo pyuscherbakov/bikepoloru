@@ -9,7 +9,7 @@ import {
 
 // Генератор печатной версии: открой эту страницу в браузере, нажми
 // «Скачать PDF» → «Сохранить как PDF» и положи файл в
-// public/EHBA-rulest-230712-ru-1.0.0.pdf. Его раздаёт страница /rules/pdf.
+// public/EHBA-rulest-230712-ru-1.0.1.pdf. Его раздаёт страница /rules/pdf.
 const sections = await getRuleSections();
 const reference = await getReference();
 const meta = await getReferenceMeta();
@@ -109,7 +109,7 @@ const ReferenceContent = reference ? (await render(reference)).Content : null;
       <a href="/rules">← К правилам</a>
       <span class="hint"
         >Нажмите «Скачать PDF», сохраните как PDF и положите файл в
-        public/EHBA-rulest-230712-ru-1.0.0.pdf.</span
+        public/EHBA-rulest-230712-ru-1.0.1.pdf.</span
       >
       <span class="spacer"></span>
       <button id="download" type="button">📄 Скачать PDF</button>
