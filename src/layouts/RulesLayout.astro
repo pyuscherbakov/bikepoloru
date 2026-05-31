@@ -94,42 +94,42 @@ const meta = await getReferenceMeta();
           </ul>
         </nav>
 
-        {
-          meta.length > 0 && (
-            <div class="rules-meta">
-              <p class="rules-sidebar__heading">О переводе</p>
-              <dl>
-                {meta.map(({ label, value }) => {
-                  const { text, href } = parseMetaValue(value);
-                  return (
-                    <div class="rules-meta__row">
-                      <dt>{label}</dt>
-                      <dd>
-                        {href ? (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {text}
-                          </a>
-                        ) : (
-                          text
-                        )}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </div>
-          )
-        }
       </div>
     </aside>
 
     <div class="rules-content">
       <div class="search-results" hidden></div>
       <slot />
+      {
+        meta.length > 0 && (
+          <div class="rules-meta">
+            <p class="rules-sidebar__heading">О переводе</p>
+            <dl>
+              {meta.map(({ label, value }) => {
+                const { text, href } = parseMetaValue(value);
+                return (
+                  <div class="rules-meta__row">
+                    <dt>{label}</dt>
+                    <dd>
+                      {href ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {text}
+                        </a>
+                      ) : (
+                        text
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        )
+      }
     </div>
 
     <aside class="toc" aria-label="Содержание страницы">
