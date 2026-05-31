@@ -110,8 +110,9 @@ const ReferenceContent = reference ? (await render(reference)).Content : null;
     <div class="print-toolbar">
       <a href="/rules">← К правилам</a>
       <span class="hint"
-        >Нажмите «Скачать PDF», сохраните как PDF и положите файл в
-        public/{versions.pdfFilename}.</span
+        >Нажмите «Скачать PDF», сохраните как PDF и положите файл в public/{
+          versions.pdfFilename
+        }.</span
       >
       <span class="spacer"></span>
       <button id="download" type="button">📄 Скачать PDF</button>
@@ -124,7 +125,9 @@ const ReferenceContent = reference ? (await render(reference)).Content : null;
       <div class="cover">
         <h1>Правила байк-поло</h1>
         <div class="subtitle">Официальные правила EHBA</div>
-        <div class="version">Версия {versions.originalCompact} · перевод на русский</div>
+        <div class="version">
+          Версия {versions.originalCompact} · перевод на русский
+        </div>
         {
           meta.length > 0 && (
             <table class="cover-meta">
