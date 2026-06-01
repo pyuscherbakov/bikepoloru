@@ -16,14 +16,16 @@ interface Props {
   activeId?: string;
   /** Подсвечивать термины глоссария в тексте (выкл. на самой странице глоссария). */
   enableTerms?: boolean;
+  /** JSON-LD объекты для структурированных данных (Schema.org). */
+  jsonLd?: object | object[];
 }
 
-const { title, description, activeId, enableTerms = true } = Astro.props;
+const { title, description, activeId, enableTerms = true, jsonLd } = Astro.props;
 const sections = await getRuleSections();
 const meta = await getReferenceMeta();
 ---
 
-<Base title={title} description={description} wide>
+<Base title={title} description={description} jsonLd={jsonLd} wide>
   <div class="rules-layout">
     <aside class="rules-sidebar">
       <div class="rules-sidebar__top">

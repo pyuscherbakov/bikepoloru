@@ -23,12 +23,36 @@ const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 const title = sectionTitle(entry.body, entry.id);
 const description = sectionDescription(entry.body, entry.id);
+const pageTitle = `${title} — Правила байк-поло`;
+const sectionUrl = new URL(`/rules/${entry.id}/`, Astro.site).href;
+const rulesUrl = new URL('/rules/', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description,
+    inLanguage: 'ru',
+    url: sectionUrl,
+    isPartOf: { '@type': 'WebSite', url: Astro.site?.href ?? 'https://bikepolo.ru/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Правила', item: rulesUrl },
+      { '@type': 'ListItem', position: 2, name: title, item: sectionUrl },
+    ],
+  },
+];
 ---
 
 <RulesLayout
-  title={`${title} — Правила байк-поло`}
+  title={pageTitle}
   description={description}
   activeId={entry.id}
+  jsonLd={jsonLd}
 >
   <article class="prose">
     <Content />

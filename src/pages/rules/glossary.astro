@@ -8,13 +8,25 @@ if (!reference) {
   throw new Error('Не найден glossary.md в коллекции правил');
 }
 const { Content } = await render(reference);
+
+const description =
+  'Глоссарий терминов байк-поло: расшифровка понятий правил EHBA и англо-русский словарь нарушений.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: 'Глоссарий байк-поло',
+  description,
+  inLanguage: 'ru',
+  url: new URL('/rules/glossary/', Astro.site).href,
+};
 ---
 
 <RulesLayout
   title="Глоссарий — Правила байк-поло"
-  description="Глоссарий терминов байк-поло: расшифровка понятий правил EHBA и англо-русский словарь нарушений."
+  description={description}
   activeId="glossary"
   enableTerms={false}
+  jsonLd={jsonLd}
 >
   <article class="prose">
     <Content />

@@ -14,6 +14,10 @@ export default defineConfig({
     sitemap({
       // Служебная страница-генератор печатной версии в индексацию не нужна.
       filter: (page) => !page.includes('/rules/pdf-source'),
+      serialize(item) {
+        item.lastmod = new Date().toISOString().split('T')[0];
+        return item;
+      },
     }),
   ],
   markdown: {

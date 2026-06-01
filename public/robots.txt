@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /search-index.json
+Disallow: /glossary-terms.json
 
 Sitemap: https://bikepolo.ru/sitemap-index.xml
