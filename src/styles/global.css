@@ -409,6 +409,12 @@ a:hover {
 .site-footer a {
   color: var(--text-soft);
 }
+.site-footer p {
+  margin: 0;
+}
+.site-footer__contacts {
+  margin-top: var(--sp-2);
+}
 
 main {
   min-height: calc(100vh - var(--header-h) - 200px);
