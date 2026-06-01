@@ -15,3 +15,5 @@ npm-debug.log*
 .DS_Store
 # editor
 .idea/
+# Claude Code: личные локальные настройки (общие настройки и навыки коммитятся)
+.claude/settings.local.json
