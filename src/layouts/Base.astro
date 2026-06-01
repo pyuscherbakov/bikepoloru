@@ -207,8 +207,18 @@ const ogImage = new URL(image, Astro.site).href;
 
     <footer class="site-footer">
       <div class="container">
-        Официальные правила байк-поло (EHBA), версия {versions.originalCompact} ·
-        перевод на русский.
+        <p>
+          Официальные правила байк-поло (EHBA), версия {
+            versions.originalCompact
+          } · перевод на русский.
+        </p>
+        <p class="site-footer__contacts">
+          Обратная связь: <a
+            href="https://t.me/pavel_tws"
+            target="_blank"
+            rel="noopener noreferrer">Telegram</a
+          > · <a href="mailto:pyuscherbakov@gmail.com">pyuscherbakov@gmail.com</a>
+        </p>
       </div>
     </footer>
 
