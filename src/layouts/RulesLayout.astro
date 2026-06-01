@@ -20,7 +20,13 @@ interface Props {
   jsonLd?: object | object[];
 }
 
-const { title, description, activeId, enableTerms = true, jsonLd } = Astro.props;
+const {
+  title,
+  description,
+  activeId,
+  enableTerms = true,
+  jsonLd,
+} = Astro.props;
 const sections = await getRuleSections();
 const meta = await getReferenceMeta();
 ---
