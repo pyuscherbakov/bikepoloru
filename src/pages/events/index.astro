@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const events = await getCollection('events');
+
+// Сортировка по дате от новых к старым
+events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base
+  title="Мероприятия"
+  description="Анонсы турниров и мероприятий по байк-поло."
+>
+  <section class="hero">
+    <h1>Мероприятия</h1>
+    <p>Предстоящие события и анонсы турниров из мира байк-поло.</p>
+  </section>
+
+  <div class="news-list">
+    {
+      events.map((item) => (
+        <article class="news-card">
+          <header>
+            <h2>
+              <a href={`/events/${item.id}`}>{item.data.title}</a>
+            </h2>
+            <div class="event-meta">
+              <time datetime={item.data.date.toISOString()}>
+                {item.data.date.toLocaleDateString('ru-RU', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+              {item.data.location && (
+                <span class="event-location">&nbsp;• {item.data.location}</span>
+              )}
+            </div>
+          </header>
+          {item.data.description && <p>{item.data.description}</p>}
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .news-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+  }
+
+  .news-card header {
+    margin-bottom: 1rem;
+  }
+
+  .news-card h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+  }
+
+  .news-card h2 a {
+    text-decoration: none;
+    color: var(--text-heading);
+  }
+
+  .news-card h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .event-meta {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .news-card p {
+    margin: 0;
+    color: var(--text-color);
+  }
+</style>
