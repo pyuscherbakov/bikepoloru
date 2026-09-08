@@ -24,6 +24,9 @@ const eventSchema = {
   name: item.data.title,
   description: item.data.description,
   startDate: dateIso,
+  image: item.data.image
+    ? new URL(item.data.image, Astro.site).href
+    : undefined,
   location: item.data.location
     ? {
         '@type': 'Place',
@@ -36,6 +39,7 @@ const eventSchema = {
 <Base
   title={`${item.data.title} — Мероприятия`}
   description={item.data.description}
+  image={item.data.image}
   jsonLd={eventSchema}
 >
   <article class="event-article">
@@ -50,6 +54,16 @@ const eventSchema = {
         }
       </div>
     </header>
+
+    {
+      item.data.image && (
+        <img
+          class="event-cover"
+          src={item.data.image}
+          alt={item.data.imageAlt ?? ''}
+        />
+      )
+    }
 
     <div class="event-content prose">
       <Content />
@@ -86,6 +100,14 @@ const eventSchema = {
   /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
   .event-location-single::before {
     content: ' • ';
+  }
+
+  .event-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 2rem;
+    border-radius: var(--r);
   }
 
   .event-footer {
