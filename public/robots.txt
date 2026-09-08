@@ -3,4 +3,4 @@ Allow: /
 Disallow: /search-index.json
 Disallow: /glossary-terms.json
 
-Sitemap: https://bikepolo.ru/sitemap-index.xml
+Sitemap: https://bike-polo.ru/sitemap-index.xml

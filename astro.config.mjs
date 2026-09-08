@@ -5,10 +5,11 @@ import { remarkRewriteRulesLinks } from './src/lib/remark-rewrite-links.mjs';
 import { rehypeRuleIds } from './src/lib/rehype-rule-ids.mjs';
 import { rehypeRuleClauses } from './src/lib/rehype-rule-clauses.mjs';
 import { copyRuleImages } from './src/lib/copy-rule-images.mjs';
+import { onlyForRules } from './src/lib/rules-scope.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://bikepolo.ru',
+  site: 'https://bike-polo.ru',
   integrations: [
     copyRuleImages(),
     sitemap({
@@ -21,7 +22,12 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    remarkPlugins: [remarkRewriteRulesLinks],
-    rehypePlugins: [rehypeRuleIds, rehypeRuleClauses],
+    // Плагины ниже применяются ко всему markdown, поэтому ограничиваем их
+    // каталогом `rules/` — анонсы мероприятий они трогать не должны.
+    remarkPlugins: [onlyForRules(remarkRewriteRulesLinks)],
+    rehypePlugins: [
+      onlyForRules(rehypeRuleIds),
+      onlyForRules(rehypeRuleClauses),
+    ],
   },
 });
