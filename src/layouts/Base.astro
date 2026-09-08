@@ -159,12 +159,14 @@ const ogImage = new URL(image, Astro.site).href;
           </span>
         </a>
         <nav class="nav">
-          <a href="/rules" class={isRules ? 'is-active' : undefined}>Правила</a>
-          <a href="/rules/glossary" class={isGlossary ? 'is-active' : undefined}
-            >Глоссарий</a
+          <a href="/rules/" class={isRules ? 'is-active' : undefined}>Правила</a
           >
-          <a href="/rules/pdf" class={isPdf ? 'is-active' : undefined}>PDF</a>
-          <a href="/events" class={isEvents ? 'is-active' : undefined}
+          <a
+            href="/rules/glossary/"
+            class={isGlossary ? 'is-active' : undefined}>Глоссарий</a
+          >
+          <a href="/rules/pdf/" class={isPdf ? 'is-active' : undefined}>PDF</a>
+          <a href="/events/" class={isEvents ? 'is-active' : undefined}
             >Мероприятия</a
           >
         </nav>

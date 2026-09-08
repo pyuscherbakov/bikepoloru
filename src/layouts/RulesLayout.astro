@@ -79,7 +79,7 @@ const meta = await getReferenceMeta();
               sections.map((entry) => (
                 <li>
                   <a
-                    href={`/rules/${entry.id}`}
+                    href={`/rules/${entry.id}/`}
                     class={entry.id === activeId ? 'is-active' : undefined}
                     aria-current={entry.id === activeId ? 'page' : undefined}
                   >
@@ -91,7 +91,7 @@ const meta = await getReferenceMeta();
             }
             <li>
               <a
-                href="/rules/glossary"
+                href="/rules/glossary/"
                 class={activeId === 'glossary' ? 'is-active' : undefined}
                 aria-current={activeId === 'glossary' ? 'page' : undefined}
               >
@@ -413,7 +413,7 @@ const meta = await getReferenceMeta();
             '</b></p>';
           const html = items
             .map((e) => {
-              const href = '/rules/' + e.s + (e.a ? '#' + e.a : '');
+              const href = '/rules/' + e.s + '/' + (e.a ? '#' + e.a : '');
               const num = e.n
                 ? '<span class="sr-num mono">' + esc(e.n) + '</span>'
                 : '';

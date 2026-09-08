@@ -28,12 +28,12 @@ function rewriteUrl(url) {
   const [path, hash] = url.split('#');
 
   if (/^glossary\.md$/i.test(path)) {
-    return '/rules/glossary' + (hash ? `#${hash}` : '');
+    return '/rules/glossary/' + (hash ? `#${hash}` : '');
   }
 
   const mdMatch = path.match(/^(.*)\.md$/);
   if (mdMatch) {
-    return `/rules/${mdMatch[1]}` + (hash ? `#${hash}` : '');
+    return `/rules/${mdMatch[1]}/` + (hash ? `#${hash}` : '');
   }
 
   if (path.startsWith('images/')) {

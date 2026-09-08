@@ -64,16 +64,16 @@ const jsonLd = [
   <nav class="pager">
     {
       prev ? (
-        <a href={`/rules/${prev.id}`}>← {sectionTitle(prev.body, prev.id)}</a>
+        <a href={`/rules/${prev.id}/`}>← {sectionTitle(prev.body, prev.id)}</a>
       ) : (
-        <a href="/rules">← Все разделы</a>
+        <a href="/rules/">← Все разделы</a>
       )
     }
     {
       next ? (
-        <a href={`/rules/${next.id}`}>{sectionTitle(next.body, next.id)} →</a>
+        <a href={`/rules/${next.id}/`}>{sectionTitle(next.body, next.id)} →</a>
       ) : (
-        <a href="/rules/glossary">Справочник →</a>
+        <a href="/rules/glossary/">Справочник →</a>
       )
     }
   </nav>

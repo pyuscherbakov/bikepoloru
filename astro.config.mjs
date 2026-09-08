@@ -10,6 +10,11 @@ import { onlyForRules } from './src/lib/rules-scope.mjs';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://bike-polo.ru',
+  // Хостинг за фронтом RelaxDev отвечает на путь без слеша редиректом, в
+  // котором торчит внутренний порт (`http://bike-polo.ru:8080/events/`) —
+  // снаружи он недоступен. Поэтому все внутренние ссылки пишем со слешем, а
+  // `always` заставляет dev-сервер ругаться на забытый, не дожидаясь прода.
+  trailingSlash: 'always',
   integrations: [
     copyRuleImages(),
     sitemap({
