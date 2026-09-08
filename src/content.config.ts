@@ -7,13 +7,14 @@ const rules = defineCollection({
   loader: glob({ pattern: '*.md', base: './rules' }),
 });
 
-const news = defineCollection({
-  loader: glob({ pattern: '*.md', base: './news' }),
+const events = defineCollection({
+  loader: glob({ pattern: '*.md', base: './events' }),
   schema: z.object({
     title: z.string(),
     date: z.date(),
     description: z.string().optional(),
+    location: z.string().optional(),
   }),
 });
 
-export const collections = { rules, news };
+export const collections = { rules, events };

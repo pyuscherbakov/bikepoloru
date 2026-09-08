@@ -2,38 +2,41 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const news = await getCollection('news');
+const events = await getCollection('events');
 
 // Сортировка по дате от новых к старым
-news.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <Base
-  title="Новости и мероприятия"
-  description="Последние новости и анонсы мероприятий по байк-поло."
+  title="Мероприятия"
+  description="Анонсы турниров и мероприятий по байк-поло."
 >
   <section class="hero">
-    <h1>Новости и мероприятия</h1>
-    <p>
-      Последние события, анонсы турниров и важные новости из мира байк-поло.
-    </p>
+    <h1>Мероприятия</h1>
+    <p>Предстоящие события и анонсы турниров из мира байк-поло.</p>
   </section>
 
   <div class="news-list">
     {
-      news.map((item) => (
+      events.map((item) => (
         <article class="news-card">
           <header>
             <h2>
-              <a href={`/news/${item.id}`}>{item.data.title}</a>
+              <a href={`/events/${item.id}`}>{item.data.title}</a>
             </h2>
-            <time datetime={item.data.date.toISOString()}>
-              {item.data.date.toLocaleDateString('ru-RU', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </time>
+            <div class="event-meta">
+              <time datetime={item.data.date.toISOString()}>
+                {item.data.date.toLocaleDateString('ru-RU', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+              {item.data.location && (
+                <span class="event-location">&nbsp;• {item.data.location}</span>
+              )}
+            </div>
           </header>
           {item.data.description && <p>{item.data.description}</p>}
         </article>
@@ -75,7 +78,7 @@ news.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
     text-decoration: underline;
   }
 
-  .news-card time {
+  .event-meta {
     font-size: 0.9rem;
     color: var(--text-muted);
   }

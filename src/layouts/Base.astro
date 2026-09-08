@@ -41,7 +41,7 @@ const isGlossary = path.startsWith('/rules/glossary');
 const isPdf = path.startsWith('/rules/pdf');
 const isRules =
   !isGlossary && !isPdf && (path === '/rules' || path.startsWith('/rules/'));
-const isNews = path.startsWith('/news');
+const isEvents = path.startsWith('/events');
 
 // Абсолютные URL для canonical и шеринга. Astro.site задан в astro.config.mjs.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -164,7 +164,9 @@ const ogImage = new URL(image, Astro.site).href;
             >Глоссарий</a
           >
           <a href="/rules/pdf" class={isPdf ? 'is-active' : undefined}>PDF</a>
-          <a href="/news" class={isNews ? 'is-active' : undefined}>Новости</a>
+          <a href="/events" class={isEvents ? 'is-active' : undefined}
+            >Мероприятия</a
+          >
         </nav>
         <button
           class="icon-btn theme-toggle"
