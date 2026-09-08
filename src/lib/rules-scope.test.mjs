@@ -28,7 +28,7 @@ assert.equal(isRulesFile(undefined), false);
 
 // Обёртка вызывает плагин только для правил и пробрасывает опции и аргументы.
 const seen = [];
-const plugin = onlyForRules((mark) => (tree, file) => {
+const plugin = onlyForRules((mark) => (_tree, file) => {
   seen.push(`${mark}:${file.path}`);
   return 'обработано';
 });
