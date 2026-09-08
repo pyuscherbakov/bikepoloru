@@ -1,8 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
 import { getRuleSections, sectionOrder, sectionTitle } from '../lib/rules';
+import {
+  eventDateAttr,
+  eventDay,
+  formatEventDate,
+  todayInMoscow,
+} from '../lib/event-date.mjs';
 
 const sections = await getRuleSections();
+
+// Ближайший анонс на главную. Как и на /events, разбиение по датам запекается
+// при сборке, поэтому протухший блок дополнительно прячет скрипт ниже.
+const today = todayInMoscow();
+const [nextEvent] = (await getCollection('events'))
+  .filter((item) => eventDay(item.data.date) >= today)
+  .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 ---
 
 <Base
@@ -22,8 +36,34 @@ const sections = await getRuleSections();
     <div class="hero-actions">
       <a class="btn" href="/rules">Читать</a>
       <a class="btn btn-ghost" href="/rules/pdf">Скачать PDF</a>
+      <a class="btn btn-ghost" href="/events">Мероприятия</a>
     </div>
   </section>
+
+  {
+    nextEvent && (
+      <section
+        class="next-event"
+        data-next-event
+        data-event-day={eventDay(nextEvent.data.date)}
+      >
+        <h2 class="section-title">Ближайшее мероприятие</h2>
+        <a class="next-event__card" href={`/events/${nextEvent.id}`}>
+          <span class="next-event__title">{nextEvent.data.title}</span>
+          <span class="next-event__meta">
+            <time datetime={eventDateAttr(nextEvent.data.date)}>
+              {formatEventDate(nextEvent.data.date)}
+            </time>
+            {nextEvent.data.location && (
+              <span class="next-event__location">
+                {nextEvent.data.location}
+              </span>
+            )}
+          </span>
+        </a>
+      </section>
+    )
+  }
 
   <h2 class="section-title">Разделы правил</h2>
   <ul class="rule-list">
@@ -39,3 +79,48 @@ const sections = await getRuleSections();
     }
   </ul>
 </Base>
+
+<script>
+  import { todayInMoscow } from '../lib/event-date.mjs';
+
+  // Главная статическая: анонс, актуальный на момент сборки, к моменту
+  // просмотра мог пройти. Тогда убираем блок целиком — ссылка на раздел
+  // остаётся в шапке и в кнопках под заголовком.
+  const block = document.querySelector<HTMLElement>('[data-next-event]');
+  const day = block?.dataset.eventDay;
+  if (block && (!day || day < todayInMoscow())) block.hidden = true;
+</script>
+
+<style>
+  .next-event__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--card);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .next-event__card:hover {
+    border-color: var(--accent);
+  }
+
+  .next-event__title {
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .next-event__meta {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+
+  /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
+  .next-event__location::before {
+    content: ' • ';
+  }
+</style>
