@@ -61,9 +61,19 @@ const groups = [
               class="event-card"
               data-event-day={eventDay(item.data.date)}
             >
+              {item.data.image && (
+                <a class="event-card__cover" href={`/events/${item.id}/`}>
+                  <img
+                    src={item.data.image}
+                    alt={item.data.imageAlt ?? ''}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
               <header>
                 <h3>
-                  <a href={`/events/${item.id}`}>{item.data.title}</a>
+                  <a href={`/events/${item.id}/`}>{item.data.title}</a>
                 </h3>
                 <div class="event-meta">
                   <time datetime={eventDateAttr(item.data.date)}>
@@ -153,10 +163,36 @@ const groups = [
   }
 
   .event-card {
-    padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--r);
     background: var(--card);
+    overflow: hidden;
+  }
+
+  .event-card > :not(.event-card__cover) {
+    padding-inline: 1.5rem;
+  }
+
+  .event-card > :first-child {
+    padding-top: 1.5rem;
+  }
+
+  .event-card > :last-child {
+    padding-bottom: 1.5rem;
+  }
+
+  /* Соотношение задаём заранее, чтобы карточка не прыгала при загрузке. */
+  .event-card__cover {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--surface);
+  }
+
+  .event-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .event-card header {

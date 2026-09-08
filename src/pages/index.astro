@@ -34,9 +34,9 @@ const [nextEvent] = (await getCollection('events'))
       >)
     </p>
     <div class="hero-actions">
-      <a class="btn" href="/rules">Читать</a>
-      <a class="btn btn-ghost" href="/rules/pdf">Скачать PDF</a>
-      <a class="btn btn-ghost" href="/events">Мероприятия</a>
+      <a class="btn" href="/rules/">Читать</a>
+      <a class="btn btn-ghost" href="/rules/pdf/">Скачать PDF</a>
+      <a class="btn btn-ghost" href="/events/">Мероприятия</a>
     </div>
   </section>
 
@@ -48,7 +48,7 @@ const [nextEvent] = (await getCollection('events'))
         data-event-day={eventDay(nextEvent.data.date)}
       >
         <h2 class="section-title">Ближайшее мероприятие</h2>
-        <a class="next-event__card" href={`/events/${nextEvent.id}`}>
+        <a class="next-event__card" href={`/events/${nextEvent.id}/`}>
           <span class="next-event__title">{nextEvent.data.title}</span>
           <span class="next-event__meta">
             <time datetime={eventDateAttr(nextEvent.data.date)}>
@@ -70,7 +70,7 @@ const [nextEvent] = (await getCollection('events'))
     {
       sections.map((entry) => (
         <li>
-          <a href={`/rules/${entry.id}`}>
+          <a href={`/rules/${entry.id}/`}>
             <span class="rule-num">{sectionOrder(entry.id)}</span>
             <span>{sectionTitle(entry.body, entry.id)}</span>
           </a>
