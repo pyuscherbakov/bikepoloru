@@ -8,5 +8,6 @@ public/images/
 node_modules/
 # lockfile
 package-lock.json
-# анонсы: markdown пишется через Pages CMS, его форматирование не наше дело
-events/
+# анонсы: markdown пишется через Pages CMS, его форматирование не наше дело.
+# Слеш в начале обязателен: `events/` задел бы и `src/pages/events/`.
+/events/
