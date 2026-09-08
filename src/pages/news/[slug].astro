@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news');
+  return news.map((item) => ({
+    params: { slug: item.id },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+
+// Схема для новости (Article)
+const newsSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: item.data.title,
+  description: item.data.description,
+  datePublished: item.data.date.toISOString(),
+};
+---
+
+<Base
+  title={`${item.data.title} — Новости`}
+  description={item.data.description}
+  jsonLd={newsSchema}
+>
+  <article class="news-article">
+    <header class="news-header">
+      <h1>{item.data.title}</h1>
+      <time datetime={item.data.date.toISOString()}>
+        {item.data.date.toLocaleDateString('ru-RU', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })}
+      </time>
+    </header>
+
+    <div class="news-content prose">
+      <Content />
+    </div>
+
+    <footer class="news-footer">
+      <a href="/news" class="btn btn-ghost">&larr; Ко всем новостям</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .news-article {
+    max-width: 800px;
+    margin: 0 auto;
+    padding-top: 2rem;
+  }
+
+  .news-header {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .news-header h1 {
+    margin-bottom: 0.5rem;
+  }
+
+  .news-header time {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  .news-footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const news = await getCollection('news');
+
+// Сортировка по дате от новых к старым
+news.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base
+  title="Новости и мероприятия"
+  description="Последние новости и анонсы мероприятий по байк-поло."
+>
+  <section class="hero">
+    <h1>Новости и мероприятия</h1>
+    <p>Последние события, анонсы турниров и важные новости из мира байк-поло.</p>
+  </section>
+
+  <div class="news-list">
+    {news.map((item) => (
+      <article class="news-card">
+        <header>
+          <h2><a href={`/news/${item.id}`}>{item.data.title}</a></h2>
+          <time datetime={item.data.date.toISOString()}>
+            {item.data.date.toLocaleDateString('ru-RU', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </time>
+        </header>
+        {item.data.description && <p>{item.data.description}</p>}
+      </article>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .news-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+  }
+
+  .news-card header {
+    margin-bottom: 1rem;
+  }
+
+  .news-card h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+  }
+
+  .news-card h2 a {
+    text-decoration: none;
+    color: var(--text-heading);
+  }
+
+  .news-card h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .news-card time {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .news-card p {
+    margin: 0;
+    color: var(--text-color);
+  }
+</style>
