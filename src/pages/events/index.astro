@@ -58,7 +58,10 @@ const groups = [
         <div class="events-list">
           {group.items.map((item) => (
             <article
-              class="event-card"
+              class:list={[
+                'event-card',
+                item.data.image && 'event-card--cover',
+              ]}
               data-event-day={eventDay(item.data.date)}
             >
               {item.data.image && (
@@ -181,10 +184,17 @@ const groups = [
     padding-bottom: 1.5rem;
   }
 
-  /* Соотношение задаём заранее, чтобы карточка не прыгала при загрузке. */
+  /* Афиши турниров обычно вертикальные, поэтому обложка идёт колонкой сбоку:
+     во всю ширину она бы срезала у постера и заголовок, и низ. */
+  .event-card--cover {
+    display: grid;
+    grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  }
+
   .event-card__cover {
     display: block;
-    aspect-ratio: 16 / 9;
+    height: 100%;
+    min-height: 200px;
     background: var(--surface);
   }
 
@@ -192,7 +202,20 @@ const groups = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Название и даты у афиш сверху — их и показываем при обрезке. */
+    object-position: center top;
     display: block;
+  }
+
+  @media (max-width: 560px) {
+    .event-card--cover {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .event-card__cover {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
   }
 
   .event-card header {
