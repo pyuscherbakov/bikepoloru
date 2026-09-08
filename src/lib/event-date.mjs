@@ -23,6 +23,36 @@ const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
 });
 
+/**
+ * Дата из frontmatter. Написанную руками метку YAML отдаёт уже готовым `Date`,
+ * а Pages CMS пишет её строкой в кавычках — и такую строку `new Date()` прочёл
+ * бы как местное время сборочной машины. В Москве вечернее событие уехало бы
+ * на предыдущий день, а в UTC-контейнере осталось бы на месте: разное
+ * поведение прода и ноутбука. Поэтому строку разбираем сами и всегда как UTC.
+ *
+ * Возвращает `null`, если разобрать не вышло, — валидацию делает схема
+ * коллекции, чтобы сообщение об ошибке было одно и понятное.
+ */
+const FRONTMATTER_DATE =
+  /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::(\d{2}))?)?$/;
+
+export function parseEventDate(value) {
+  if (value instanceof Date) return value;
+  if (typeof value !== 'string') return null;
+
+  const match = FRONTMATTER_DATE.exec(value.trim());
+  if (!match) return null;
+
+  const [, day, time = '00:00', seconds = '00'] = match;
+  const stamp = `${day}T${time}:${seconds}`;
+  const date = new Date(`${stamp}Z`);
+  if (Number.isNaN(date.valueOf())) return null;
+
+  // `2026-02-30` проходит и регулярку, и `new Date` — но молча превращается в
+  // 2 марта. Сверяем результат с тем, что написал автор, и такую дату не берём.
+  return date.toISOString().slice(0, 19) === stamp ? date : null;
+}
+
 /** Указано ли в frontmatter время начала, а не только день. */
 export function hasTimeOfDay(date) {
   return date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;

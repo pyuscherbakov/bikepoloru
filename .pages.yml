@@ -1,0 +1,77 @@
+# Конфигурация Pages CMS (pagescms.org) — визуальный редактор анонсов.
+# Редактор правит `events/*.md` коммитами в репозиторий; сборку и валидацию
+# по-прежнему делает Astro (схема — src/content.config.ts).
+#
+# Правила (`rules/*.md`) сюда намеренно не подключены: их нумерация, якоря и
+# перелинковка держатся на формате исходника, редактор бы его ломал.
+
+media:
+  name: events-media
+  label: Афиши мероприятий
+  input: public/events
+  output: /events
+  extensions: [jpg, jpeg, png, webp, avif]
+
+content:
+  - name: events
+    label: Мероприятия
+    type: collection
+    path: events
+    filename: '{fields.slug}.md'
+    view:
+      fields: [title, date, location]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Название
+        type: string
+        required: true
+
+      # Из этого поля собирается имя файла, а значит и адрес страницы:
+      # /events/<slug>/. Только латиница — кириллица в URL превратится в
+      # проценты. В сборке поле не участвует, схема коллекции его отбрасывает.
+      - name: slug
+        label: Адрес страницы (латиницей)
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+        description: Задаётся один раз. У опубликованного анонса менять нельзя — файл переименуется, и старая ссылка перестанет работать.
+
+      # Время начала здесь не задаётся: если оно нужно, дописывается в файле
+      # вручную как `2026-10-15 18:30:00` (секунды обязательны, иначе YAML
+      # отдаст строку и сборка упадёт).
+      - name: date
+        label: Дата проведения
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: description
+        label: Короткое описание
+        type: text
+        description: Одна-две фразы. Идут в карточку списка и в превью для соцсетей.
+
+      - name: location
+        label: Место
+        type: string
+        description: Город и площадка, например «Москва, Нагатинский бульвар, 10А»
+
+      - name: image
+        label: Обложка
+        type: image
+        description: Показывается в карточке, в шапке страницы и как превью для соцсетей. В текст вставлять не нужно — будет дубль.
+
+      - name: imageAlt
+        label: Описание обложки
+        type: string
+        description: Что изображено на афише — для незрячих читателей. Без обложки не нужно.
+
+      - name: body
+        label: Текст анонса
+        type: rich-text
+        description: Ссылки на правила пишите абсолютными — /rules/section-1-...
