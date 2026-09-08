@@ -8,7 +8,7 @@ import { copyRuleImages } from './src/lib/copy-rule-images.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://bikepolo.ru',
+  site: 'https://bike-polo.ru',
   integrations: [
     copyRuleImages(),
     sitemap({

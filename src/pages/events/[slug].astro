@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import { eventDateAttr, formatEventDate } from '../../lib/event-date.mjs';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
@@ -13,13 +14,16 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const { Content } = await render(item);
 
+const dateLabel = formatEventDate(item.data.date);
+const dateIso = eventDateAttr(item.data.date);
+
 // Схема для мероприятия (Event)
 const eventSchema = {
   '@context': 'https://schema.org',
   '@type': 'Event',
   name: item.data.title,
   description: item.data.description,
-  startDate: item.data.date.toISOString(),
+  startDate: dateIso,
   location: item.data.location
     ? {
         '@type': 'Place',
@@ -34,62 +38,57 @@ const eventSchema = {
   description={item.data.description}
   jsonLd={eventSchema}
 >
-  <article class="news-article">
-    <header class="news-header">
+  <article class="event-article">
+    <header class="event-header">
       <h1>{item.data.title}</h1>
       <div class="event-meta-single">
-        <time datetime={item.data.date.toISOString()}>
-          {
-            item.data.date.toLocaleDateString('ru-RU', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })
-          }
-        </time>
+        <time datetime={dateIso}>{dateLabel}</time>
         {
           item.data.location && (
-            <span class="event-location-single">• {item.data.location}</span>
+            <span class="event-location-single">{item.data.location}</span>
           )
         }
       </div>
     </header>
 
-    <div class="news-content prose">
+    <div class="event-content prose">
       <Content />
     </div>
 
-    <footer class="news-footer">
+    <footer class="event-footer">
       <a href="/events" class="btn btn-ghost">&larr; Ко всем мероприятиям</a>
     </footer>
   </article>
 </Base>
 
 <style>
-  .news-article {
+  .event-article {
     max-width: 800px;
     margin: 0 auto;
     padding-top: 2rem;
   }
 
-  .news-header {
+  .event-header {
     margin-bottom: 2rem;
     text-align: center;
   }
 
-  .news-header h1 {
+  .event-header h1 {
     margin-bottom: 0.5rem;
   }
 
   .event-meta-single {
     color: var(--text-muted);
     font-size: 1.1rem;
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
+    text-align: center;
   }
 
-  .news-footer {
+  /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
+  .event-location-single::before {
+    content: ' • ';
+  }
+
+  .event-footer {
     margin-top: 4rem;
     padding-top: 2rem;
     border-top: 1px solid var(--border-color);

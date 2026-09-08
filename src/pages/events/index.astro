@@ -1,11 +1,36 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import {
+  eventDateAttr,
+  eventDay,
+  formatEventDate,
+  todayInMoscow,
+} from '../../lib/event-date.mjs';
 
 const events = await getCollection('events');
 
-// Сортировка по дате от новых к старым
-events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// Граница «прошло / предстоит» — сегодняшний день по Москве. Событие остаётся
+// предстоящим весь день своего проведения. Сравниваем строки `YYYY-MM-DD`:
+// лексикографический порядок у них совпадает с хронологическим.
+//
+// На статике эта граница замерзает на момент сборки, поэтому ниже её ещё раз
+// пересчитывает скрипт в браузере — без этого прошедший турнир висел бы в
+// анонсах, пока сайт не пересоберут.
+const today = todayInMoscow();
+
+// Предстоящие — ближайшее первым, прошедшие — свежие первыми.
+const upcoming = events
+  .filter((item) => eventDay(item.data.date) >= today)
+  .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+const past = events
+  .filter((item) => eventDay(item.data.date) < today)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const groups = [
+  { key: 'upcoming', heading: 'Предстоящие', items: upcoming },
+  { key: 'past', heading: 'Прошедшие', items: past },
+];
 ---
 
 <Base
@@ -17,64 +42,138 @@ events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
     <p>Предстоящие события и анонсы турниров из мира байк-поло.</p>
   </section>
 
-  <div class="news-list">
-    {
-      events.map((item) => (
-        <article class="news-card">
-          <header>
-            <h2>
-              <a href={`/events/${item.id}`}>{item.data.title}</a>
-            </h2>
-            <div class="event-meta">
-              <time datetime={item.data.date.toISOString()}>
-                {item.data.date.toLocaleDateString('ru-RU', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
-              {item.data.location && (
-                <span class="event-location">&nbsp;• {item.data.location}</span>
-              )}
-            </div>
-          </header>
-          {item.data.description && <p>{item.data.description}</p>}
-        </article>
-      ))
-    }
-  </div>
+  <p class="events-empty" hidden={events.length > 0} data-events-empty>
+    Пока нет анонсов. Следите за обновлениями — или напишите нам, если
+    организуете турнир.
+  </p>
+
+  {
+    groups.map((group) => (
+      <section
+        class="events-group"
+        data-events-group={group.key}
+        hidden={group.items.length === 0}
+      >
+        <h2 class="events-group__title">{group.heading}</h2>
+        <div class="events-list">
+          {group.items.map((item) => (
+            <article
+              class="event-card"
+              data-event-day={eventDay(item.data.date)}
+            >
+              <header>
+                <h3>
+                  <a href={`/events/${item.id}`}>{item.data.title}</a>
+                </h3>
+                <div class="event-meta">
+                  <time datetime={eventDateAttr(item.data.date)}>
+                    {formatEventDate(item.data.date)}
+                  </time>
+                  {item.data.location && (
+                    <span class="event-location">{item.data.location}</span>
+                  )}
+                </div>
+              </header>
+              {item.data.description && <p>{item.data.description}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
 </Base>
 
+<script>
+  import { todayInMoscow } from '../../lib/event-date.mjs';
+
+  // Разбиение выше запечено в HTML на момент сборки. Сайт статический и
+  // пересобирается вручную, поэтому переносим просроченные карточки в архив
+  // прямо в браузере.
+  const today = todayInMoscow();
+  const upcoming = document.querySelector<HTMLElement>(
+    '[data-events-group="upcoming"]',
+  );
+  const past = document.querySelector<HTMLElement>(
+    '[data-events-group="past"]',
+  );
+  const pastList = past?.querySelector('.events-list');
+
+  if (upcoming && past && pastList) {
+    // Предстоящие отсортированы по возрастанию, значит просроченные идут
+    // подряд с начала.
+    const expired: HTMLElement[] = [];
+    for (const card of upcoming.querySelectorAll<HTMLElement>(
+      '[data-event-day]',
+    )) {
+      const day = card.dataset.eventDay;
+      if (!day || day >= today) break;
+      expired.push(card);
+    }
+
+    if (expired.length > 0) {
+      // Пересобираем архив целиком и сортируем от свежих к старым, вместо
+      // того чтобы угадывать, куда встанет каждая перенесённая карточка.
+      const archived = [
+        ...expired,
+        ...pastList.querySelectorAll<HTMLElement>('[data-event-day]'),
+      ].sort((a, b) =>
+        (b.dataset.eventDay ?? '').localeCompare(a.dataset.eventDay ?? ''),
+      );
+      pastList.append(...archived);
+    }
+
+    for (const group of [upcoming, past]) {
+      group.hidden = group.querySelector('[data-event-day]') === null;
+    }
+  }
+</script>
+
 <style>
-  .news-list {
+  .events-empty {
+    margin-top: 2rem;
+    color: var(--text-muted);
+  }
+
+  .events-group {
+    margin-top: 3rem;
+  }
+
+  .events-group__title {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .events-list {
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    margin-top: 2rem;
   }
 
-  .news-card {
+  .event-card {
     padding: 1.5rem;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background: var(--bg-card);
   }
 
-  .news-card header {
+  .event-card header {
     margin-bottom: 1rem;
   }
 
-  .news-card h2 {
+  .event-card h3 {
     margin: 0 0 0.5rem 0;
     font-size: 1.5rem;
   }
 
-  .news-card h2 a {
+  .event-card h3 a {
     text-decoration: none;
     color: var(--text-heading);
   }
 
-  .news-card h2 a:hover {
+  .event-card h3 a:hover {
     text-decoration: underline;
   }
 
@@ -83,7 +182,12 @@ events.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
     color: var(--text-muted);
   }
 
-  .news-card p {
+  /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
+  .event-location::before {
+    content: ' • ';
+  }
+
+  .event-card p {
     margin: 0;
     color: var(--text-color);
   }
