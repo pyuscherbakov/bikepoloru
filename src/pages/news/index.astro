@@ -14,25 +14,31 @@ news.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 >
   <section class="hero">
     <h1>Новости и мероприятия</h1>
-    <p>Последние события, анонсы турниров и важные новости из мира байк-поло.</p>
+    <p>
+      Последние события, анонсы турниров и важные новости из мира байк-поло.
+    </p>
   </section>
 
   <div class="news-list">
-    {news.map((item) => (
-      <article class="news-card">
-        <header>
-          <h2><a href={`/news/${item.id}`}>{item.data.title}</a></h2>
-          <time datetime={item.data.date.toISOString()}>
-            {item.data.date.toLocaleDateString('ru-RU', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </time>
-        </header>
-        {item.data.description && <p>{item.data.description}</p>}
-      </article>
-    ))}
+    {
+      news.map((item) => (
+        <article class="news-card">
+          <header>
+            <h2>
+              <a href={`/news/${item.id}`}>{item.data.title}</a>
+            </h2>
+            <time datetime={item.data.date.toISOString()}>
+              {item.data.date.toLocaleDateString('ru-RU', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </time>
+          </header>
+          {item.data.description && <p>{item.data.description}</p>}
+        </article>
+      ))
+    }
   </div>
 </Base>
 

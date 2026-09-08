@@ -32,11 +32,13 @@ const newsSchema = {
     <header class="news-header">
       <h1>{item.data.title}</h1>
       <time datetime={item.data.date.toISOString()}>
-        {item.data.date.toLocaleDateString('ru-RU', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })}
+        {
+          item.data.date.toLocaleDateString('ru-RU', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
+        }
       </time>
     </header>
 
