@@ -2,7 +2,7 @@
 title: Результаты турнира Dvoyni4ok
 slug: dvoyni4ok-2026-results
 date: 2026-09-09
-tag: Сообщества
+tag: Мероприятия
 description: Результаты турнира Dvoyni4ok, тумба и лучшие бомбардиры турнира!
 image: /news/Screenshot 2026-09-09 at 18.04.52.png
 imageAlt: Награждение
