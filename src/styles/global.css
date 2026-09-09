@@ -625,6 +625,30 @@ main {
   color: #fff;
 }
 
+/* Скачивание PDF под списком разделов. Единственная заливка акцентом в
+   сайдбаре — на фоне приглушённых пунктов она и работает призывом.
+   Селектор с двумя классами не случаен: `.rules-sidebar a` задаёт пунктам
+   списка свой цвет, отступы и высоту и по специфичности перебивает `.btn` —
+   без этого текст кнопки остался бы серым на оранжевом. */
+.rules-sidebar .rules-pdf {
+  flex: none;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  padding: 11px 14px;
+  min-height: 44px;
+  color: #fff;
+  font-size: var(--fs-sm);
+}
+.rules-sidebar .rules-pdf:hover {
+  color: #fff;
+}
+.rules-sidebar .rules-pdf svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
 .rules-meta {
   margin-top: var(--sp-4);
   padding-top: var(--sp-4);
