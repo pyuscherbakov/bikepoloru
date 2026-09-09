@@ -3,7 +3,6 @@ title: Dvoyni4ok 2026
 slug: dvoyni4ok-2026
 date: 2026-09-05
 description: Турнир 2 на 2 в Москве.
-endDate: 2026-09-09
 location: Москва,  ул.Беговая, 34
 city: Москва
 format: 2v2
