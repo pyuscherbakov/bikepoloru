@@ -1,17 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
 import { getCollection } from 'astro:content';
-import {
-  eventDateAttr,
-  eventDay,
-  formatEventDate,
-  todayInMoscow,
-} from '../../lib/event-date.mjs';
+import { eventEndDay, todayInMoscow } from '../../lib/event-date.mjs';
+import { plural } from '../../lib/plural.mjs';
 
 const events = await getCollection('events');
 
-// Граница «прошло / предстоит» — сегодняшний день по Москве. Событие остаётся
-// предстоящим весь день своего проведения. Сравниваем строки `YYYY-MM-DD`:
+// Граница «прошло / предстоит» — сегодняшний день по Москве. Турнир остаётся
+// предстоящим весь последний свой день. Сравниваем строки `YYYY-MM-DD`:
 // лексикографический порядок у них совпадает с хронологическим.
 //
 // На статике эта граница замерзает на момент сборки, поэтому ниже её ещё раз
@@ -19,235 +16,192 @@ const events = await getCollection('events');
 // анонсах, пока сайт не пересоберут.
 const today = todayInMoscow();
 
-// Предстоящие — ближайшее первым, прошедшие — свежие первыми.
+// Предстоящие — ближайшее первым, прошедшие — свежие первыми. В этом же
+// порядке карточки идут в разметке, поэтому фильтру достаточно прятать лишние:
+// у любого набора относительный порядок остаётся правильным.
 const upcoming = events
-  .filter((item) => eventDay(item.data.date) >= today)
+  .filter((item) => eventEndDay(item.data.date, item.data.endDate) >= today)
   .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 const past = events
-  .filter((item) => eventDay(item.data.date) < today)
+  .filter((item) => eventEndDay(item.data.date, item.data.endDate) < today)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const groups = [
-  { key: 'upcoming', heading: 'Предстоящие', items: upcoming },
-  { key: 'past', heading: 'Прошедшие', items: past },
-];
+// Кнопки городов строим только из заполненных полей: у анонсов, написанных до
+// появления поля, города нет — они видны во «Всех городах».
+const cities = [
+  ...new Set(
+    events
+      .map((item) => item.data.city)
+      .filter((city): city is string => Boolean(city)),
+  ),
+].sort((a, b) => a.localeCompare(b, 'ru'));
+
+const periods = [
+  ['upcoming', 'Предстоящие'],
+  ['past', 'Прошедшие'],
+  ['all', 'Все'],
+] as const;
 ---
 
 <Base
-  title="Мероприятия"
-  description="Анонсы турниров и мероприятий по байк-поло."
+  title="Мероприятия — байк-поло"
+  description="Календарь турниров по байк-поло: даты, города, площадки и афиши. Анонсы предстоящих соревнований и архив прошедших."
 >
   <section class="hero">
+    <p class="hero-eyebrow">Календарь</p>
     <h1>Мероприятия</h1>
-    <p>Предстоящие события и анонсы турниров из мира байк-поло.</p>
+    <p>
+      Турниры по байк-поло: даты, города, площадки и афиши. Откройте карточку,
+      чтобы посмотреть расписание, формат и условия участия.
+    </p>
   </section>
 
-  <p class="events-empty" hidden={events.length > 0} data-events-empty>
-    Пока нет анонсов. Следите за обновлениями — или напишите нам, если
-    организуете турнир.
-  </p>
-
   {
-    groups.map((group) => (
-      <section
-        class="events-group"
-        data-events-group={group.key}
-        hidden={group.items.length === 0}
-      >
-        <h2 class="events-group__title">{group.heading}</h2>
-        <div class="events-list">
-          {group.items.map((item) => (
-            <article
-              class:list={[
-                'event-card',
-                item.data.image && 'event-card--cover',
-              ]}
-              data-event-day={eventDay(item.data.date)}
-            >
-              {item.data.image && (
-                <a class="event-card__cover" href={`/events/${item.id}/`}>
-                  <img
-                    src={item.data.image}
-                    alt={item.data.imageAlt ?? ''}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              )}
-              <header>
-                <h3>
-                  <a href={`/events/${item.id}/`}>{item.data.title}</a>
-                </h3>
-                <div class="event-meta">
-                  <time datetime={eventDateAttr(item.data.date)}>
-                    {formatEventDate(item.data.date)}
-                  </time>
-                  {item.data.location && (
-                    <span class="event-location">{item.data.location}</span>
-                  )}
-                </div>
-              </header>
-              {item.data.description && <p>{item.data.description}</p>}
-            </article>
+    events.length === 0 ? (
+      <p class="empty-state">
+        Пока нет анонсов. Следите за обновлениями — или напишите нам, если
+        организуете турнир.
+      </p>
+    ) : (
+      <>
+        <div class="ev-bar">
+          <div class="seg" role="group" aria-label="Период">
+            {periods.map(([key, label]) => (
+              <button
+                type="button"
+                data-period={key}
+                class:list={[key === 'upcoming' && 'is-active']}
+                aria-pressed={key === 'upcoming' ? 'true' : 'false'}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {cities.length > 0 && (
+            <div class="ev-cities" role="group" aria-label="Город">
+              <button type="button" class="ev-city is-active" data-city="all">
+                Все города
+              </button>
+              {cities.map((city) => (
+                <button type="button" class="ev-city" data-city={city}>
+                  {city}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <span class="ev-count" aria-live="polite" data-events-count>
+            <b>{upcoming.length}</b>{' '}
+            {plural(upcoming.length, 'турнир', 'турнира', 'турниров')}
+          </span>
+        </div>
+
+        {/* Прошедшие сразу скрыты: фильтр по умолчанию — «Предстоящие», и без
+            JS страница должна показывать именно его, а не всё подряд. */}
+        <div class="ev-grid">
+          {upcoming.map((item) => (
+            <EventCard item={item} today={today} />
+          ))}
+          {past.map((item) => (
+            <EventCard item={item} today={today} startHidden />
           ))}
         </div>
-      </section>
-    ))
+
+        <p class="empty-state" hidden data-events-none>
+          В этом городе нет турниров в выбранном периоде.
+        </p>
+      </>
+    )
   }
 </Base>
 
 <script>
-  import { todayInMoscow } from '../../lib/event-date.mjs';
+  import {
+    EVENT_STATUS_LABEL,
+    eventStatus,
+    todayInMoscow,
+  } from '../../lib/event-date.mjs';
+  import { plural } from '../../lib/plural.mjs';
 
-  // Разбиение выше запечено в HTML на момент сборки. Сайт статический и
-  // пересобирается вручную, поэтому переносим просроченные карточки в архив
-  // прямо в браузере.
-  const today = todayInMoscow();
-  const upcoming = document.querySelector<HTMLElement>(
-    '[data-events-group="upcoming"]',
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-event-card]'),
   );
-  const past = document.querySelector<HTMLElement>(
-    '[data-events-group="past"]',
-  );
-  const pastList = past?.querySelector('.events-list');
+  const countEl = document.querySelector<HTMLElement>('[data-events-count]');
+  const noneEl = document.querySelector<HTMLElement>('[data-events-none]');
 
-  if (upcoming && past && pastList) {
-    // Предстоящие отсортированы по возрастанию, значит просроченные идут
-    // подряд с начала.
-    const expired: HTMLElement[] = [];
-    for (const card of upcoming.querySelectorAll<HTMLElement>(
-      '[data-event-day]',
-    )) {
-      const day = card.dataset.eventDay;
-      if (!day || day >= today) break;
-      expired.push(card);
-    }
+  if (cards.length > 0) {
+    const today = todayInMoscow();
 
-    if (expired.length > 0) {
-      // Пересобираем архив целиком и сортируем от свежих к старым, вместо
-      // того чтобы угадывать, куда встанет каждая перенесённая карточка.
-      const archived = [
-        ...expired,
-        ...pastList.querySelectorAll<HTMLElement>('[data-event-day]'),
-      ].sort((a, b) =>
-        (b.dataset.eventDay ?? '').localeCompare(a.dataset.eventDay ?? ''),
+    // Статус запечён на сборке и к моменту просмотра мог протухнуть: сайт
+    // статический и пересобирается редко. Пересчитываем на месте — заодно
+    // карточка переезжает в нужную вкладку фильтра.
+    for (const card of cards) {
+      const status = eventStatus(
+        {
+          endDay: card.dataset.endDay ?? '',
+          deadlineDay: card.dataset.deadlineDay,
+        },
+        today,
       );
-      pastList.append(...archived);
+      card.dataset.status = status;
+      card.classList.toggle('is-past', status === 'done');
+      const badge = card.querySelector<HTMLElement>('[data-ev-status]');
+      if (badge) {
+        badge.className = `ev-status ev-status--${status}`;
+        badge.textContent = EVENT_STATUS_LABEL[status];
+      }
     }
 
-    for (const group of [upcoming, past]) {
-      group.hidden = group.querySelector('[data-event-day]') === null;
+    let period = 'upcoming';
+    let city = 'all';
+
+    function apply() {
+      let shown = 0;
+      for (const card of cards) {
+        const isPast = card.dataset.status === 'done';
+        const okPeriod =
+          period === 'all' ? true : period === 'past' ? isPast : !isPast;
+        const okCity = city === 'all' || card.dataset.city === city;
+        const visible = okPeriod && okCity;
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      if (countEl) {
+        countEl.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = String(shown);
+        countEl.append(b, ` ${plural(shown, 'турнир', 'турнира', 'турниров')}`);
+      }
+      if (noneEl) noneEl.hidden = shown > 0;
     }
+
+    function bind(selector: string, onPick: (value: string) => void) {
+      for (const btn of document.querySelectorAll<HTMLElement>(selector)) {
+        btn.addEventListener('click', () => {
+          for (const sibling of btn.parentElement?.children ?? []) {
+            sibling.classList.toggle('is-active', sibling === btn);
+            if (sibling.hasAttribute('aria-pressed')) {
+              sibling.setAttribute(
+                'aria-pressed',
+                sibling === btn ? 'true' : 'false',
+              );
+            }
+          }
+          onPick(btn.dataset.period ?? btn.dataset.city ?? 'all');
+        });
+      }
+    }
+
+    bind('[data-period]', (value) => {
+      period = value;
+      apply();
+    });
+    bind('[data-city]', (value) => {
+      city = value;
+      apply();
+    });
+
+    apply();
   }
 </script>
-
-<style>
-  .events-empty {
-    margin-top: 2rem;
-    color: var(--text-soft);
-  }
-
-  .events-group {
-    margin-top: 3rem;
-  }
-
-  .events-group__title {
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-soft);
-  }
-
-  .events-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .event-card {
-    border: 1px solid var(--border);
-    border-radius: var(--r);
-    background: var(--card);
-    overflow: hidden;
-  }
-
-  .event-card > :not(.event-card__cover) {
-    padding-inline: 1.5rem;
-  }
-
-  .event-card > :first-child {
-    padding-top: 1.5rem;
-  }
-
-  .event-card > :last-child {
-    padding-bottom: 1.5rem;
-  }
-
-  /* Афиши турниров обычно вертикальные, поэтому обложка идёт колонкой сбоку:
-     во всю ширину она бы срезала у постера и заголовок, и низ. */
-  .event-card--cover {
-    display: grid;
-    grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
-  }
-
-  .event-card__cover {
-    display: block;
-    height: 100%;
-    min-height: 200px;
-    background: var(--surface);
-  }
-
-  .event-card__cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* Название и даты у афиш сверху — их и показываем при обрезке. */
-    object-position: center top;
-    display: block;
-  }
-
-  @media (max-width: 560px) {
-    .event-card--cover {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .event-card__cover {
-      min-height: 0;
-      aspect-ratio: 16 / 9;
-    }
-  }
-
-  .event-card header {
-    margin-bottom: 1rem;
-  }
-
-  .event-card h3 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.5rem;
-  }
-
-  .event-card h3 a {
-    text-decoration: none;
-    color: var(--text);
-  }
-
-  .event-card h3 a:hover {
-    text-decoration: underline;
-  }
-
-  .event-meta {
-    font-size: 0.9rem;
-    color: var(--text-soft);
-  }
-
-  /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
-  .event-location::before {
-    content: ' • ';
-  }
-
-  .event-card p {
-    margin: 0;
-    color: var(--text);
-  }
-</style>

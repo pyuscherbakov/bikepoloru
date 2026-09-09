@@ -1,126 +1,155 @@
 ---
 import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import NewsCard from '../components/NewsCard.astro';
 import { getCollection } from 'astro:content';
-import { getRuleSections, sectionOrder, sectionTitle } from '../lib/rules';
-import {
-  eventDateAttr,
-  eventDay,
-  formatEventDate,
-  todayInMoscow,
-} from '../lib/event-date.mjs';
+import { getRuleSections } from '../lib/rules';
+import { eventEndDay, todayInMoscow } from '../lib/event-date.mjs';
+import { plural } from '../lib/plural.mjs';
 
 const sections = await getRuleSections();
 
-// Ближайший анонс на главную. Как и на /events, разбиение по датам запекается
-// при сборке, поэтому протухший блок дополнительно прячет скрипт ниже.
+// Как и на /events, разбиение по датам запекается при сборке — просроченные
+// карточки дополнительно убирает скрипт ниже.
 const today = todayInMoscow();
-const [nextEvent] = (await getCollection('events'))
-  .filter((item) => eventDay(item.data.date) >= today)
+
+const upcoming = (await getCollection('events'))
+  .filter((item) => eventEndDay(item.data.date, item.data.endDate) >= today)
   .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+
+const latestNews = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const communities = await getCollection('communities');
+
+// Показываем только те цифры, которые есть о чём сказать: «0 городов» на
+// главной выглядит хуже, чем отсутствие строки.
+const stats = [
+  communities.length > 0 && {
+    value: communities.length,
+    label: plural(communities.length, 'город', 'города', 'городов'),
+  },
+  upcoming.length > 0 && {
+    value: upcoming.length,
+    label: `${plural(upcoming.length, 'турнир', 'турнира', 'турниров')} впереди`,
+  },
+  {
+    value: sections.length,
+    label: `${plural(sections.length, 'раздел', 'раздела', 'разделов')} правил`,
+  },
+].filter((stat) => stat !== false);
 ---
 
 <Base
-  title="Байк-поло: правила"
-  description="Официальные правила хардкорт байк-поло (EHBA) на русском языке: команды и экипировка, ход игры, нарушения, штрафы, глоссарий терминов и версия для печати в PDF."
+  title="Байк-поло в России: правила, турниры и сообщества"
+  description="Хардкорт байк-поло в России: календарь турниров, новости дисциплины, сообщества по городам и полный перевод официальных правил EHBA на русском языке."
 >
-  <section class="hero">
-    <h1>Правила</h1>
+  <section class="s-hero">
+    <p class="hero-eyebrow">Байк-поло в России</p>
+    <h1>Хардкорт-<em>байк-поло</em>: правила, турниры и сообщества</h1>
     <p>
-      Официальные правила игры в байк-поло на русском языке
-      <br />(версия <a
+      Три игрока в команде, велосипед, клюшка и мяч на площадке с бортами. Здесь
+      — календарь турниров, новости дисциплины, контакты сообществ по городам и
+      полный перевод официальных правил <a
         href="https://www.eurobikepolo.com/"
         target="_blank"
-        rel="noopener noreferrer">European Hardcourt Bikepolo Association</a
-      >)
+        rel="noopener noreferrer">EHBA</a
+      >.
     </p>
     <div class="hero-actions">
-      <a class="btn" href="/rules/">Читать</a>
-      <a class="btn btn-ghost" href="/rules/pdf/">Скачать PDF</a>
-      <a class="btn btn-ghost" href="/events/">Мероприятия</a>
+      <a class="btn" href="/rules/">Читать правила</a>
+      <a class="btn btn-ghost" href="/events/">Календарь турниров</a>
+    </div>
+    <div class="hero-stats">
+      {
+        stats.map((stat) => (
+          <div>
+            <b>{stat.value}</b>
+            <span>{stat.label}</span>
+          </div>
+        ))
+      }
     </div>
   </section>
 
   {
-    nextEvent && (
-      <section
-        class="next-event"
-        data-next-event
-        data-event-day={eventDay(nextEvent.data.date)}
-      >
-        <h2 class="section-title">Ближайшее мероприятие</h2>
-        <a class="next-event__card" href={`/events/${nextEvent.id}/`}>
-          <span class="next-event__title">{nextEvent.data.title}</span>
-          <span class="next-event__meta">
-            <time datetime={eventDateAttr(nextEvent.data.date)}>
-              {formatEventDate(nextEvent.data.date)}
-            </time>
-            {nextEvent.data.location && (
-              <span class="next-event__location">
-                {nextEvent.data.location}
-              </span>
-            )}
-          </span>
-        </a>
+    latestNews.length > 0 && (
+      <section class="s-block">
+        <div class="s-head">
+          <h2>Новости</h2>
+          <a href="/news/">Все новости →</a>
+        </div>
+        <div class="n-grid">
+          {latestNews.slice(0, 3).map((item) => (
+            <NewsCard item={item} />
+          ))}
+        </div>
       </section>
     )
   }
 
-  <h2 class="section-title">Разделы правил</h2>
-  <ul class="rule-list">
-    {
-      sections.map((entry) => (
-        <li>
-          <a href={`/rules/${entry.id}/`}>
-            <span class="rule-num">{sectionOrder(entry.id)}</span>
-            <span>{sectionTitle(entry.body, entry.id)}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    upcoming.length > 0 && (
+      <section class="s-block" data-upcoming-block>
+        <div class="s-head">
+          <h2>Ближайшие турниры</h2>
+          <a href="/events/">Все мероприятия →</a>
+        </div>
+        <div class="ev-grid">
+          {upcoming.slice(0, 3).map((item) => (
+            <EventCard item={item} today={today} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="s-block">
+    <div class="s-head">
+      <h2>Куда прийти играть</h2>
+    </div>
+    <div class="h-tiles">
+      <a class="h-tile" href="/communities/">
+        <h3>Сообщества по городам</h3>
+        <p>
+          Площадки, расписание катаний и контакты локальных команд — куда
+          написать, если хочется попробовать.
+        </p>
+        <span class="go">Открыть →</span>
+      </a>
+      <a class="h-tile" href="/rules/section-1-teams-players-and-equipment/">
+        <h3>Правила и экипировка</h3>
+        <p>
+          Что нужно для первого выхода на корт и как устроена игра по правилам
+          EHBA.
+        </p>
+        <span class="go">Читать →</span>
+      </a>
+      <a class="h-tile" href="/rules/pdf/">
+        <h3>Правила одним PDF</h3>
+        <p>
+          Печатная версия для судейского столика и офлайн-чтения с телефона на
+          площадке.
+        </p>
+        <span class="go">Скачать →</span>
+      </a>
+    </div>
+  </section>
 </Base>
 
 <script>
   import { todayInMoscow } from '../lib/event-date.mjs';
 
-  // Главная статическая: анонс, актуальный на момент сборки, к моменту
-  // просмотра мог пройти. Тогда убираем блок целиком — ссылка на раздел
-  // остаётся в шапке и в кнопках под заголовком.
-  const block = document.querySelector<HTMLElement>('[data-next-event]');
-  const day = block?.dataset.eventDay;
-  if (block && (!day || day < todayInMoscow())) block.hidden = true;
+  // Главная статическая: турнир, актуальный на момент сборки, к моменту
+  // просмотра мог пройти. Убираем такие карточки, а с последней — и весь блок.
+  const block = document.querySelector<HTMLElement>('[data-upcoming-block]');
+  if (block) {
+    const today = todayInMoscow();
+    for (const card of block.querySelectorAll<HTMLElement>('[data-end-day]')) {
+      const endDay = card.dataset.endDay;
+      if (!endDay || endDay < today) card.hidden = true;
+    }
+    block.hidden = block.querySelector('[data-end-day]:not([hidden])') === null;
+  }
 </script>
-
-<style>
-  .next-event__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.25rem 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--r);
-    background: var(--card);
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .next-event__card:hover {
-    border-color: var(--accent);
-  }
-
-  .next-event__title {
-    font-weight: 600;
-    font-size: 1.25rem;
-    color: var(--text);
-  }
-
-  .next-event__meta {
-    font-size: 0.9rem;
-    color: var(--text-soft);
-  }
-
-  /* Разделитель рисуем в CSS: в разметке он зависел бы от переносов строк. */
-  .next-event__location::before {
-    content: ' • ';
-  }
-</style>

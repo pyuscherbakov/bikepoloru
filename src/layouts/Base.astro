@@ -37,11 +37,13 @@ const allSchemas = [
 
 // Активный пункт навигации по текущему пути.
 const path = Astro.url.pathname;
-const isGlossary = path.startsWith('/rules/glossary');
-const isPdf = path.startsWith('/rules/pdf');
-const isRules =
-  !isGlossary && !isPdf && (path === '/rules' || path.startsWith('/rules/'));
+// Глоссарий и PDF своих пунктов в шапке не имеют — они живут в сайдбаре
+// правил. На их страницах подсвечиваем «Правила»: иначе там не горел бы ни
+// один раздел и было бы непонятно, где ты.
+const isRules = path === '/rules' || path.startsWith('/rules/');
 const isEvents = path.startsWith('/events');
+const isNews = path.startsWith('/news');
+const isCommunities = path.startsWith('/communities');
 
 // Абсолютные URL для canonical и шеринга. Astro.site задан в astro.config.mjs.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -155,17 +157,17 @@ const ogImage = new URL(image, Astro.site).href;
           <span class="brand__mark">BP</span>
           <span>
             Hardcourt Bikepolo
-            <small>правила · EHBA</small>
+            <small>Россия</small>
           </span>
         </a>
         <nav class="nav">
+          <a href="/news/" class={isNews ? 'is-active' : undefined}>Новости</a>
+          <a
+            href="/communities/"
+            class={isCommunities ? 'is-active' : undefined}>Сообщества</a
+          >
           <a href="/rules/" class={isRules ? 'is-active' : undefined}>Правила</a
           >
-          <a
-            href="/rules/glossary/"
-            class={isGlossary ? 'is-active' : undefined}>Глоссарий</a
-          >
-          <a href="/rules/pdf/" class={isPdf ? 'is-active' : undefined}>PDF</a>
           <a href="/events/" class={isEvents ? 'is-active' : undefined}
             >Мероприятия</a
           >
@@ -231,6 +233,16 @@ const ogImage = new URL(image, Astro.site).href;
     </footer>
 
     <script is:inline>
+      // На узком экране навигация уезжает в горизонтальную прокрутку, и
+      // активный раздел может оказаться за краем — подтягиваем его в видимую
+      // часть, иначе непонятно, где ты находишься.
+      (function () {
+        var active = document.querySelector('.nav a.is-active');
+        if (active && active.scrollIntoView) {
+          active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      })();
+
       (function () {
         var btn = document.querySelector('.theme-toggle');
         if (!btn) return;

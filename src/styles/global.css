@@ -139,6 +139,13 @@
   box-sizing: border-box;
 }
 
+/* Фильтры прячут карточки атрибутом `hidden`, но правило браузера
+   `[hidden] { display: none }` слабее любого `display` из класса — а карточки
+   у нас flex-контейнеры. Без этого спрятанное остаётся на экране. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 20px);
@@ -373,7 +380,18 @@ a:hover {
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  flex-wrap: wrap;
+  /* Разделов шесть: около 900px они перестают помещаться рядом с брендом.
+     Переносить их второй строкой значило бы растить липкую шапку на треть
+     мобильного экрана, поэтому лишнее уезжает в горизонтальную прокрутку. */
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Обводка фокуса не должна срезаться краем прокручиваемой области. */
+  padding: 3px 0;
+}
+.nav::-webkit-scrollbar {
+  display: none;
 }
 .nav a {
   color: var(--text-soft);
@@ -605,6 +623,30 @@ main {
 .rules-sidebar a.is-active .rule-num {
   background: var(--accent);
   color: #fff;
+}
+
+/* Скачивание PDF под списком разделов. Единственная заливка акцентом в
+   сайдбаре — на фоне приглушённых пунктов она и работает призывом.
+   Селектор с двумя классами не случаен: `.rules-sidebar a` задаёт пунктам
+   списка свой цвет, отступы и высоту и по специфичности перебивает `.btn` —
+   без этого текст кнопки остался бы серым на оранжевом. */
+.rules-sidebar .rules-pdf {
+  flex: none;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  padding: 11px 14px;
+  min-height: 44px;
+  color: #fff;
+  font-size: var(--fs-sm);
+}
+.rules-sidebar .rules-pdf:hover {
+  color: #fff;
+}
+.rules-sidebar .rules-pdf svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
 }
 
 .rules-meta {
@@ -1135,8 +1177,791 @@ mark.hl {
 }
 
 /* ============================================================
+   Главная: герой, блоки, плитки
+   ============================================================ */
+.s-hero {
+  padding: clamp(44px, 7vw, 88px) 0 var(--sp-10);
+  border-bottom: 1px solid var(--border);
+}
+.s-hero h1 {
+  font-size: clamp(2.3rem, 6vw, var(--fs-3xl));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  max-width: 20ch;
+  margin: 0;
+}
+/* Акцентом выделяем только одно слово в заголовке — цвет в интерфейсе
+   зарезервирован под интерактив и номера пунктов. */
+.s-hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.s-hero p {
+  margin-top: var(--sp-5);
+  color: var(--text-soft);
+  font-size: var(--fs-md);
+  max-width: 58ch;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+  margin-bottom: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.hero-stats {
+  margin-top: var(--sp-10);
+  display: flex;
+  gap: var(--sp-10);
+  flex-wrap: wrap;
+}
+.hero-stats b {
+  display: block;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.hero-stats span {
+  font-size: var(--fs-sm);
+  color: var(--text-faint);
+}
+
+.s-block {
+  padding: var(--sp-16) 0 0;
+}
+.s-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-6);
+}
+.s-head h2 {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+}
+.s-head a {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.h-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--sp-4);
+}
+.h-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: var(--sp-5);
+  color: var(--text);
+  transition:
+    border-color 0.18s,
+    transform 0.18s var(--ease),
+    box-shadow 0.2s;
+}
+.h-tile:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+.h-tile h3 {
+  font-size: var(--fs-md);
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.h-tile p {
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  line-height: var(--lh-snug);
+}
+.h-tile .go {
+  margin-top: auto;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+/* ============================================================
+   Новости
+   ============================================================ */
+.n-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-5);
+}
+.n-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: var(--sp-5);
+  transition:
+    border-color 0.18s,
+    transform 0.18s var(--ease),
+    box-shadow 0.2s;
+}
+.n-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+/* Кликается вся карточка, но ссылка — на заголовке: так работает клавиатура
+   и виден адрес перехода. Обводку фокуса поэтому показываем на карточке. */
+.n-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+.n-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.n-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+}
+.n-date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+.n-card h3 {
+  font-size: var(--fs-md);
+  letter-spacing: -0.015em;
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+.n-card h3 a {
+  color: inherit;
+}
+.n-card h3 a:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.n-card p {
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  line-height: var(--lh-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.n-more {
+  margin-top: auto;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.n-article {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: var(--sp-8) 0 0;
+}
+.n-article h1 {
+  font-size: clamp(1.8rem, 4.5vw, var(--fs-2xl));
+  letter-spacing: -0.025em;
+  margin: var(--sp-4) 0;
+  text-wrap: pretty;
+}
+.n-article .lead {
+  font-size: var(--fs-md);
+  color: var(--text-soft);
+  margin-bottom: var(--sp-6);
+}
+.n-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  margin-bottom: var(--sp-6);
+}
+
+/* ============================================================
+   Сообщества
+   ============================================================ */
+.c-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--sp-5);
+}
+.c-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.2s;
+}
+.c-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.c-city {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.c-city h2 {
+  font-size: var(--fs-md);
+  letter-spacing: -0.015em;
+}
+.c-city .since {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  margin-left: auto;
+}
+.c-name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent-ink);
+}
+.c-card .c-desc {
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  line-height: var(--lh-snug);
+}
+.c-card .c-desc p {
+  margin: 0 0 var(--sp-2);
+}
+.c-rows {
+  display: grid;
+  gap: 7px;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+.c-row {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  align-items: start;
+}
+.c-row dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  padding-top: 2px;
+}
+.c-row dd {
+  margin: 0;
+  color: var(--text);
+}
+.c-links {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: var(--sp-4);
+}
+.c-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 8px 13px;
+  min-height: 40px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+.c-link:hover {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  text-decoration: none;
+}
+.c-note {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin-top: var(--sp-10);
+  padding: var(--sp-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r);
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+
+/* ============================================================
+   Мероприятия: фильтры, сетка афиш, страница турнира
+   ============================================================ */
+.ev-bar {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 0;
+  margin-bottom: var(--sp-8);
+  border-bottom: 1px solid var(--border);
+}
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+}
+.seg button {
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  min-height: 38px;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.seg button:hover {
+  color: var(--text);
+}
+.seg button.is-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.ev-cities {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ev-city {
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  min-height: 40px;
+  white-space: nowrap;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.ev-city:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}
+.ev-city.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ev-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+.ev-count b {
+  color: var(--accent-ink);
+}
+
+.ev-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--sp-5);
+}
+.ev-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  color: var(--text);
+  transition:
+    border-color 0.18s,
+    transform 0.18s var(--ease),
+    box-shadow 0.2s;
+}
+/* Кликается вся карточка, но ссылка в разметке одна — на заголовке. Так в
+   табуляции нет дубля «афиша и то же название», а адрес перехода виден. */
+.ev-card h3 a::after,
+.n-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ev-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.ev-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+/* Прошедшие приглушены, но на наведении возвращаются к полной яркости —
+   архив листают так же, как анонсы. */
+.ev-card.is-past {
+  opacity: 0.72;
+}
+.ev-card.is-past:hover {
+  opacity: 1;
+}
+
+.ev-poster {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  display: block;
+}
+.ev-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Название и даты у афиш сверху — их и показываем при обрезке. */
+  object-position: center top;
+  display: block;
+}
+/* Без афиши карточка не ломает сетку: вместо картинки — крупная дата.
+   Полосы намекают на пустое место, куда встанет постер. */
+.ev-poster--empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: var(--sp-5);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--surface-2) 0 10px,
+    var(--surface) 10px 20px
+  );
+}
+.ev-poster--empty .ev-poster__date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-soft);
+}
+.ev-poster--empty .ev-poster__city {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-faint);
+  margin-top: 4px;
+}
+.ev-datechip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  padding: 7px 9px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 9px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono);
+  line-height: 1.05;
+}
+.ev-datechip b {
+  font-size: 20px;
+  font-weight: 700;
+}
+.ev-datechip span {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ev-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-soft);
+}
+.ev-status--open {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ev-status--soon {
+  background: var(--info-wash);
+  border-color: var(--info-line);
+  color: var(--info);
+}
+.ev-status--done {
+  background: var(--surface-2);
+  color: var(--text-faint);
+}
+
+.ev-body {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.ev-fmt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent-ink);
+  letter-spacing: 0.02em;
+}
+.ev-card h3 {
+  font-size: var(--fs-md);
+  letter-spacing: -0.015em;
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+.ev-card h3 a {
+  color: inherit;
+}
+.ev-card h3 a:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.ev-where {
+  display: grid;
+  gap: 3px;
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+.ev-where .city {
+  font-weight: 600;
+  color: var(--text);
+}
+.ev-where .addr {
+  color: var(--text-faint);
+  font-size: 0.9rem;
+  line-height: var(--lh-snug);
+}
+.ev-desc {
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  line-height: var(--lh-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ev-more {
+  margin-top: auto;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.ev-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding: var(--sp-8) 0 0;
+}
+.ev-detail__poster {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+}
+.ev-detail__poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.ev-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+  margin-bottom: var(--sp-5);
+}
+.ev-back:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.ev-detail h1 {
+  font-size: clamp(1.75rem, 4vw, var(--fs-2xl));
+  letter-spacing: -0.025em;
+  margin: 8px 0 var(--sp-5);
+  text-wrap: pretty;
+}
+.ev-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* На странице турнира плашка статуса стоит в потоке, а не поверх афиши. */
+.ev-tags .ev-status {
+  position: static;
+}
+.ev-lead {
+  color: var(--text-soft);
+  font-size: var(--fs-md);
+  max-width: 60ch;
+}
+
+.ev-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin: var(--sp-6) 0;
+}
+/* Разделители рисуем тенью на самих ячейках, а не подложкой сквозь зазоры:
+   при нечётном числе полей «хвост» сетки иначе светился бы серым блоком.
+   Крайние линии срезает overflow контейнера. */
+.ev-meta > div {
+  padding: 14px 16px;
+  box-shadow:
+    1px 0 0 var(--border),
+    0 1px 0 var(--border);
+}
+.ev-meta dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  margin-bottom: 5px;
+}
+.ev-meta dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: var(--lh-snug);
+}
+.ev-meta dd .sub {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.86rem;
+  margin-top: 2px;
+}
+
+.ev-sched {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.ev-sched__row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: var(--sp-4);
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.ev-sched__row:last-child {
+  border-bottom: none;
+}
+.ev-sched__row time {
+  font-family: var(--font-mono);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ev-sched__row span {
+  color: var(--text-soft);
+}
+
+/* Пустое состояние раздела: контент заводится через Pages CMS, и до первой
+   записи страница должна объяснять это, а не выглядеть сломанной. */
+.empty-state {
+  margin: var(--sp-8) 0;
+  padding: var(--sp-8) var(--sp-6);
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r);
+  color: var(--text-faint);
+}
+
+/* ============================================================
    Адаптив
    ============================================================ */
+@media (max-width: 860px) {
+  .ev-detail {
+    grid-template-columns: 1fr;
+    padding-top: var(--sp-5);
+  }
+  /* На узком экране липкая афиша заняла бы весь первый экран. */
+  .ev-detail__poster {
+    position: static;
+    max-width: 320px;
+  }
+  .ev-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .ev-grid,
+  .n-grid,
+  .c-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-stats {
+    gap: var(--sp-6);
+  }
+}
+
 @media (max-width: 860px) {
   :root {
     --header-h: 56px;

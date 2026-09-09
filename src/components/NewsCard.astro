@@ -1,0 +1,22 @@
+---
+// Карточка новости: лента /news/ и блок на главной.
+import type { CollectionEntry } from 'astro:content';
+import { formatEventDate } from '../lib/event-date.mjs';
+
+interface Props {
+  item: CollectionEntry<'news'>;
+}
+
+const { item } = Astro.props;
+const { data } = item;
+---
+
+<article class="n-card" data-news-card data-tag={data.tag}>
+  <div class="n-top">
+    {data.tag && <span class="n-tag">{data.tag}</span>}
+    <span class="n-date">{formatEventDate(data.date)}</span>
+  </div>
+  <h3><a href={`/news/${item.id}/`}>{data.title}</a></h3>
+  {data.description && <p>{data.description}</p>}
+  <span class="n-more" aria-hidden="true">Читать →</span>
+</article>

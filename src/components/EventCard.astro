@@ -1,0 +1,88 @@
+---
+// Карточка турнира. Показывается в списке мероприятий и на главной, поэтому
+// живёт отдельным компонентом: разъехавшись, две копии дали бы разные плашки.
+//
+// Даты статуса дублируются в `data-*`: сайт статический, и скрипт на странице
+// пересчитывает «Предстоящий / Завершён» в браузере — иначе после сборки
+// прошедший турнир висел бы в анонсах до следующего деплоя.
+import type { CollectionEntry } from 'astro:content';
+import {
+  EVENT_STATUS_LABEL,
+  eventDay,
+  eventEndDay,
+  eventShortMonth,
+  eventStatus,
+  formatEventRange,
+} from '../lib/event-date.mjs';
+
+interface Props {
+  item: CollectionEntry<'events'>;
+  /** Сегодняшний день по Москве — от него считается статус на сборке. */
+  today: string;
+  /** На главной описание не показываем: там карточки идут в три колонки. */
+  compact?: boolean;
+  /** Скрыть сразу в разметке — чтобы фильтр «Предстоящие» был верен и без JS. */
+  startHidden?: boolean;
+}
+
+const { item, today, compact = false, startHidden = false } = Astro.props;
+const { data } = item;
+
+const href = `/events/${item.id}/`;
+const endDay = eventEndDay(data.date, data.endDate);
+const deadlineDay = data.deadline ? eventDay(data.deadline) : undefined;
+const status = eventStatus({ endDay, deadlineDay }, today);
+
+const dates = formatEventRange(data.date, data.endDate);
+// Город — отдельное поле, но у старых анонсов его нет: там показываем `location`
+// целиком, иначе строка «где и когда» осталась бы без места.
+const where = data.city ?? data.location;
+const address = data.city ? (data.venue ?? data.location) : data.venue;
+---
+
+<article
+  class:list={['ev-card', status === 'done' && 'is-past']}
+  data-event-card
+  data-end-day={endDay}
+  data-deadline-day={deadlineDay}
+  data-city={data.city}
+  hidden={startHidden}
+>
+  <div class:list={['ev-poster', !data.image && 'ev-poster--empty']}>
+    <span class="ev-datechip" aria-hidden="true">
+      <b>{data.date.getUTCDate()}</b>
+      <span>{eventShortMonth(data.date)}</span>
+    </span>
+    <span class:list={['ev-status', `ev-status--${status}`]} data-ev-status>
+      {EVENT_STATUS_LABEL[status]}
+    </span>
+    {
+      data.image ? (
+        <img
+          src={data.image}
+          alt={data.imageAlt ?? ''}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span class="ev-poster__date" aria-hidden="true">
+          {dates}
+          {where && <span class="ev-poster__city">{where}</span>}
+        </span>
+      )
+    }
+  </div>
+
+  <div class="ev-body">
+    {data.format && <div class="ev-fmt">{data.format}</div>}
+    <h3><a href={href}>{data.title}</a></h3>
+    <div class="ev-where">
+      <span class="city">
+        {where ? `${where} · ${dates}` : dates}
+      </span>
+      {address && <span class="addr">{address}</span>}
+    </div>
+    {!compact && data.description && <p class="ev-desc">{data.description}</p>}
+    <span class="ev-more" aria-hidden="true">Подробнее →</span>
+  </div>
+</article>

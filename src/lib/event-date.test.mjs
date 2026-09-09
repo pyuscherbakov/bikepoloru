@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import {
   eventDateAttr,
   eventDay,
+  eventEndDay,
+  eventStatus,
   formatEventDate,
+  formatEventRange,
   hasTimeOfDay,
   parseEventDate,
   todayInMoscow,
@@ -61,5 +64,45 @@ assert.equal(parseEventDate('15.10.2026'), null);
 assert.equal(parseEventDate('2026-02-30'), null);
 assert.equal(parseEventDate(undefined), null);
 assert.equal(parseEventDate(20261015), null);
+
+// Многодневный турнир заканчивается по `endDate`; без него — в день начала.
+// Дату конца раньше начала игнорируем: опечатка не должна отправлять турнир
+// в архив в день публикации.
+const start = new Date('2026-09-19T00:00:00.000Z');
+const finish = new Date('2026-09-20T00:00:00.000Z');
+assert.equal(eventEndDay(start, finish), '2026-09-20');
+assert.equal(eventEndDay(start, undefined), '2026-09-19');
+assert.equal(
+  eventEndDay(start, new Date('2026-09-18T00:00:00.000Z')),
+  '2026-09-19',
+);
+
+// Диапазон печатается без повторов: месяц и год — один раз.
+assert.equal(formatEventRange(start, finish), '19–20 сентября 2026 г.');
+assert.equal(
+  formatEventRange(start, new Date('2026-10-02T00:00:00.000Z')),
+  '19 сентября – 2 октября 2026 г.',
+);
+assert.equal(
+  formatEventRange(start, new Date('2027-01-02T00:00:00.000Z')),
+  '19 сентября 2026 г. – 2 января 2027 г.',
+);
+// Один день — обычная подпись, время начала сохраняется.
+assert.equal(formatEventRange(day, undefined), '15 октября 2026 г.');
+assert.match(formatEventRange(withTime, undefined), /18:30/);
+
+// Статус считается из дат. «Регистрация» — только пока дедлайн не прошёл;
+// без дедлайна сказать про заявки нечего, поэтому «Скоро».
+const today = '2026-09-10';
+assert.equal(eventStatus({ endDay: '2026-09-09' }, today), 'done');
+assert.equal(eventStatus({ endDay: '2026-09-10' }, today), 'soon');
+assert.equal(
+  eventStatus({ endDay: '2026-09-20', deadlineDay: '2026-09-15' }, today),
+  'open',
+);
+assert.equal(
+  eventStatus({ endDay: '2026-09-20', deadlineDay: '2026-09-05' }, today),
+  'soon',
+);
 
 console.log('event-date: ok');

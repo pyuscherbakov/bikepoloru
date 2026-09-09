@@ -23,6 +23,20 @@ const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
 });
 
+// Части даты для диапазона многодневного турнира: у «19–20 сентября 2026 г.»
+// первая дата печатается без месяца и года, у «28 сентября – 2 октября» — без
+// года. Что именно опустить, решает formatEventRange().
+const dayFormat = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const dayMonthFormat = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
 /**
  * Дата из frontmatter. Написанную руками метку YAML отдаёт уже готовым `Date`,
  * а Pages CMS пишет её строкой в кавычках — и такую строку `new Date()` прочёл
@@ -79,6 +93,70 @@ export function formatEventDate(date) {
   return hasTimeOfDay(date)
     ? dateTimeFormat.format(date)
     : dateOnlyFormat.format(date);
+}
+
+/**
+ * Последний день события: у многодневного турнира — `endDate`, у обычного —
+ * сам `date`. По нему считается, что турнир ещё идёт: двухдневный не должен
+ * уезжать в архив утром второго дня.
+ */
+export function eventEndDay(date, endDate) {
+  const end = endDate && endDate.valueOf() > date.valueOf() ? endDate : date;
+  return eventDay(end);
+}
+
+/**
+ * Даты турнира одной строкой. Для одного дня — обычная подпись со временем,
+ * если оно задано. Для диапазона повторяющиеся месяц и год печатаются один
+ * раз: «19–20 сентября 2026 г.», «28 сентября – 2 октября 2026 г.».
+ */
+export function formatEventRange(date, endDate) {
+  if (!endDate || endDate.valueOf() <= date.valueOf()) {
+    return formatEventDate(date);
+  }
+  const sameYear = date.getUTCFullYear() === endDate.getUTCFullYear();
+  const sameMonth = sameYear && date.getUTCMonth() === endDate.getUTCMonth();
+  const tail = dateOnlyFormat.format(endDate);
+  if (sameMonth) return `${dayFormat.format(date)}–${tail}`;
+  if (sameYear) return `${dayMonthFormat.format(date)} – ${tail}`;
+  return `${dateOnlyFormat.format(date)} – ${tail}`;
+}
+
+/**
+ * Состояние турнира для плашки в карточке. Считается из дат, а не из ручного
+ * поля: статус, выставленный редактором, протух бы молча — а сайт статический
+ * и пересобирается редко.
+ *
+ * `open` («Регистрация») ставим, только когда дедлайн заявок известен и ещё не
+ * прошёл. Без дедлайна сказать про приём заявок нечего, поэтому «Скоро».
+ */
+export function eventStatus({ endDay, deadlineDay }, today) {
+  if (endDay < today) return 'done';
+  if (deadlineDay && deadlineDay >= today) return 'open';
+  return 'soon';
+}
+
+/**
+ * Подписи плашек. Лежат рядом с `eventStatus`, потому что нужны в двух местах
+ * сразу: на сборке — в карточке, и в браузере — скрипту, который пересчитывает
+ * статус на протухшей статике. Разъехавшись, они дали бы разный текст до и
+ * после гидратации.
+ */
+export const EVENT_STATUS_LABEL = {
+  open: 'Регистрация',
+  soon: 'Скоро',
+  done: 'Завершён',
+};
+
+/** Короткий месяц для плашки даты на афише: «сен», «ноя». */
+const shortMonthFormat = new Intl.DateTimeFormat('ru-RU', {
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+export function eventShortMonth(date) {
+  // Intl отдаёт «сент.» — точка в плашке из трёх строк лишняя.
+  return shortMonthFormat.format(date).replace(/\.$/, '');
 }
 
 /**
