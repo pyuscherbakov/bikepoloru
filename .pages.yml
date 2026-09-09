@@ -6,11 +6,17 @@
 # перелинковка держатся на формате исходника, редактор бы его ломал.
 
 media:
-  name: events-media
-  label: Афиши мероприятий
-  input: public/events
-  output: /events
-  extensions: [jpg, jpeg, png, webp, avif]
+  - name: events-media
+    label: Афиши мероприятий
+    input: public/events
+    output: /events
+    extensions: [jpg, jpeg, png, webp, avif]
+
+  - name: news-media
+    label: Картинки новостей
+    input: public/news
+    output: /news
+    extensions: [jpg, jpeg, png, webp, avif]
 
 content:
   - name: events
@@ -56,14 +62,84 @@ content:
         type: text
         description: Одна-две фразы. Идут в карточку списка и в превью для соцсетей.
 
+      # Дата окончания нужна только многодневным турнирам: с ней карточка
+      # печатает «19–20 сентября», и турнир не уезжает в архив утром второго дня.
+      - name: endDate
+        label: Дата окончания
+        type: date
+        options:
+          format: yyyy-MM-dd
+        description: Только для многодневных турниров. Однодневным оставьте пустым.
+
       - name: location
         label: Место
         type: string
         description: Город и площадка, например «Москва, Нагатинский бульвар, 10А»
 
+      # Город отдельным полем: по нему в списке мероприятий строятся кнопки
+      # фильтра. Без него турнир виден только в «Все города».
+      - name: city
+        label: Город
+        type: string
+        description: Одним словом — «Москва». По этому полю работает фильтр в списке.
+
+      - name: venue
+        label: Площадка
+        type: string
+        description: Название площадки, например «Скейт-парк „Садовники“».
+
+      - name: format
+        label: Формат
+        type: string
+        description: Плашка в карточке, например «3v3 · Open» или «Quads · 4v4».
+
+      - name: teams
+        label: Сколько команд
+        type: string
+        description: Например «24 команды».
+
+      - name: fee
+        label: Взнос
+        type: string
+        description: Строкой вместе с валютой, например «6 000 ₽ с команды».
+
+      # Пока дедлайн не прошёл, карточка показывает плашку «Регистрация»;
+      # после — «Скоро». Без дедлайна всегда «Скоро».
+      - name: deadline
+        label: Заявки до
+        type: date
+        options:
+          format: yyyy-MM-dd
+        description: До какого дня принимаются заявки. От этого зависит плашка «Регистрация».
+
+      - name: organizer
+        label: Организатор
+        type: string
+
+      - name: contact
+        label: Контакт организатора
+        type: string
+        description: Телеграм-ник или почта — куда писать по заявкам.
+
+      - name: schedule
+        label: Расписание
+        type: object
+        list: true
+        description: По строке на пункт. Пустое расписание блок не рисует.
+        fields:
+          - name: time
+            label: Время
+            type: string
+            description: Например «Сб 10:30».
+          - name: title
+            label: Что происходит
+            type: string
+
       - name: image
         label: Обложка
         type: image
+        options:
+          media: events-media
         description: Показывается в карточке, в шапке страницы и как превью для соцсетей. В текст вставлять не нужно — будет дубль.
 
       - name: imageAlt
@@ -75,3 +151,138 @@ content:
         label: Текст анонса
         type: rich-text
         description: Ссылки на правила пишите абсолютными — /rules/section-1-...
+
+  - name: news
+    label: Новости
+    type: collection
+    path: news
+    filename: '{fields.slug}.md'
+    view:
+      fields: [title, date, tag]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+
+      # Как и у анонсов, из slug собирается адрес страницы: /news/<slug>/.
+      # У опубликованной новости его не меняем — разосланная ссылка отдаст 404.
+      - name: slug
+        label: Адрес страницы (латиницей)
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+        description: Задаётся один раз. У опубликованной новости менять нельзя — старая ссылка перестанет работать.
+
+      - name: date
+        label: Дата публикации
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      # Список рубрик открытый: добавить новую можно прямо здесь, схема
+      # коллекции принимает любую строку и не потребует правки кода.
+      - name: tag
+        label: Рубрика
+        type: select
+        options:
+          values: [Календарь, Правила, Судейство, Сообщества]
+        description: Показывается плашкой в карточке и работает фильтром в списке.
+
+      - name: description
+        label: Лид
+        type: text
+        description: Одна-две фразы под заголовком. Идут в карточку и в превью для соцсетей.
+
+      - name: image
+        label: Картинка
+        type: image
+        options:
+          media: news-media
+        description: Превью для соцсетей. В текст вставлять не нужно — будет дубль.
+
+      - name: imageAlt
+        label: Описание картинки
+        type: string
+        description: Что изображено — для незрячих читателей. Без картинки не нужно.
+
+      - name: body
+        label: Текст новости
+        type: rich-text
+
+  - name: communities
+    label: Сообщества
+    type: collection
+    path: communities
+    filename: '{fields.slug}.md'
+    view:
+      fields: [city, name, schedule]
+      primary: city
+      sort: [city]
+      default:
+        sort: city
+        order: asc
+    fields:
+      - name: city
+        label: Город
+        type: string
+        required: true
+
+      # Карточка сообщества страницы не имеет, но имя файла всё равно нужно
+      # латиницей: кириллица в имени осложняет работу с репозиторием.
+      - name: slug
+        label: Имя файла (латиницей)
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+
+      - name: name
+        label: Название лиги
+        type: string
+        description: Если отличается от города, например «Московская лига байк-поло».
+
+      - name: since
+        label: С какого года
+        type: string
+        description: Строкой, например «с 2012».
+
+      - name: venue
+        label: Площадка
+        type: string
+        description: Где играют — название и адрес.
+
+      - name: schedule
+        label: Катания
+        type: string
+        description: Когда собираются, например «Вт, Чт 19:00 · Сб 12:00».
+
+      - name: contact
+        label: Контакт
+        type: string
+        description: Куда написать новичку — телеграм-ник или почта.
+
+      - name: links
+        label: Соцсети
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Название
+            type: string
+            description: Telegram, VK, сайт — что показать на кнопке.
+          - name: href
+            label: Ссылка
+            type: string
+            pattern: '^https?://.+'
+            description: Полностью, вместе с https://
+
+      - name: body
+        label: Описание
+        type: rich-text
+        description: 'Пара фраз о сообществе: формат катаний, есть ли клюшки для новичков.'

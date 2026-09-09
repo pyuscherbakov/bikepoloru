@@ -41,13 +41,82 @@ const events = defineCollection({
   schema: z.object({
     title: z.string(),
     date: eventDate,
+    /** Последний день многодневного турнира; без него событие однодневное. */
+    endDate: eventDate.optional(),
     description: z.string().optional(),
     location: z.string().optional(),
     /** Обложка анонса: карточка в списке, шапка страницы и превью для соцсетей. */
     image: publicImage.optional(),
     /** Описание обложки для незрячих; если не задано — картинка декоративная. */
     imageAlt: z.string().optional(),
+
+    // Поля ниже необязательны: анонсы писались без них и должны собираться
+    // дальше. Незаполненное поле не рисует пустую строку — блок метаданных на
+    // странице турнира складывается только из тех, что заданы.
+    /** Формат игры для плашки в карточке, например «3v3 · Open». */
+    format: z.string().optional(),
+    /** Город отдельным полем: по нему строится фильтр в списке мероприятий. */
+    city: z.string().optional(),
+    /** Площадка («Скейт-парк „Садовники“»); адрес остаётся в `location`. */
+    venue: z.string().optional(),
+    /** Взнос — строкой вместе с валютой, чтобы не гадать про формат. */
+    fee: z.string().optional(),
+    /** Приём заявок до этой даты: от неё зависит плашка «Регистрация». */
+    deadline: eventDate.optional(),
+    organizer: z.string().optional(),
+    contact: z.string().optional(),
+    /** Сколько команд принимает турнир, например «24 команды». */
+    teams: z.string().optional(),
+    /** Расписание: «Сб 10:30» — «Групповой этап». */
+    schedule: z
+      .array(z.object({ time: z.string(), title: z.string() }))
+      .optional(),
   }),
 });
 
-export const collections = { rules, events };
+// Новости пишутся так же, как анонсы: markdown + frontmatter, редактируются
+// через Pages CMS. Дату разбираем тем же `eventDate`, чтобы строка из
+// редактора и метка из YAML читались одинаково — как UTC.
+const news = defineCollection({
+  loader: glob({ pattern: '*.md', base: './news' }),
+  schema: z.object({
+    title: z.string(),
+    date: eventDate,
+    /** Рубрика для плашки и фильтра. Строка, а не список: новые рубрики
+        должны заводиться из редактора, без правки схемы. */
+    tag: z.string().optional(),
+    /** Лид под заголовком; он же уходит в карточку и в превью для соцсетей. */
+    description: z.string().optional(),
+    image: publicImage.optional(),
+    imageAlt: z.string().optional(),
+  }),
+});
+
+// Ссылка на соцсеть: http(s) и ничего больше — иначе `href` вида `t.me/...`
+// уехал бы относительным путём внутрь сайта.
+const externalLink = z.string().refine((value) => /^https?:\/\//.test(value), {
+  message: 'ссылка должна начинаться с http:// или https://',
+});
+
+// Сообщества — не статьи, а карточки городов: всё содержательное лежит в
+// полях, а тело файла остаётся коротким описанием.
+const communities = defineCollection({
+  loader: glob({ pattern: '*.md', base: './communities' }),
+  schema: z.object({
+    city: z.string(),
+    /** Название лиги или команды, если оно отличается от города. */
+    name: z.string().optional(),
+    /** Год основания строкой: «с 2012». */
+    since: z.string().optional(),
+    /** Где играют и когда собираются. */
+    venue: z.string().optional(),
+    schedule: z.string().optional(),
+    /** Контакт для новичка: телеграм-ник, почта — что угодно строкой. */
+    contact: z.string().optional(),
+    links: z
+      .array(z.object({ label: z.string(), href: externalLink }))
+      .optional(),
+  }),
+});
+
+export const collections = { rules, events, news, communities };
