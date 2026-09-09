@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getCollection } from 'astro:content';
+import { plural } from '../../lib/plural.mjs';
+
+const news = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Рубрики берём из самих новостей: список в схеме открытый, и заводить новую
+// рубрику можно из редактора, не трогая код.
+const tags = [
+  ...new Set(
+    news
+      .map((item) => item.data.tag)
+      .filter((tag): tag is string => Boolean(tag)),
+  ),
+].sort((a, b) => a.localeCompare(b, 'ru'));
+---
+
+<Base
+  title="Новости байк-поло"
+  description="Новости хардкорт байк-поло в России: изменения в правилах, судейские разъяснения, календарь сезона и новые сообщества."
+>
+  <section class="hero">
+    <p class="hero-eyebrow">Что происходит в дисциплине</p>
+    <h1>Новости</h1>
+    <p>
+      Изменения в правилах, судейские разъяснения, календарь сезона и новые
+      сообщества.
+    </p>
+  </section>
+
+  {
+    news.length === 0 ? (
+      <p class="empty-state">
+        Новостей пока нет. Здесь появятся анонсы изменений в правилах, судейские
+        разъяснения и события сезона.
+      </p>
+    ) : (
+      <>
+        <div class="ev-bar">
+          {tags.length > 0 && (
+            <div class="ev-cities" role="group" aria-label="Рубрика">
+              <button type="button" class="ev-city is-active" data-tag="all">
+                Все
+              </button>
+              {tags.map((tag) => (
+                <button type="button" class="ev-city" data-tag={tag}>
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
+          <span class="ev-count" aria-live="polite" data-news-count>
+            <b>{news.length}</b>{' '}
+            {plural(news.length, 'материал', 'материала', 'материалов')}
+          </span>
+        </div>
+
+        <div class="n-grid">
+          {news.map((item) => (
+            <NewsCard item={item} />
+          ))}
+        </div>
+
+        <p class="empty-state" hidden data-news-none>
+          В этой рубрике пока нет материалов.
+        </p>
+      </>
+    )
+  }
+</Base>
+
+<script>
+  import { plural } from '../../lib/plural.mjs';
+
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-news-card]'),
+  );
+  const countEl = document.querySelector<HTMLElement>('[data-news-count]');
+  const noneEl = document.querySelector<HTMLElement>('[data-news-none]');
+
+  for (const btn of document.querySelectorAll<HTMLElement>('[data-tag]')) {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag ?? 'all';
+      for (const sibling of btn.parentElement?.children ?? []) {
+        sibling.classList.toggle('is-active', sibling === btn);
+      }
+
+      let shown = 0;
+      for (const card of cards) {
+        const visible = tag === 'all' || card.dataset.tag === tag;
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      }
+
+      if (countEl) {
+        countEl.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = String(shown);
+        countEl.append(
+          b,
+          ` ${plural(shown, 'материал', 'материала', 'материалов')}`,
+        );
+      }
+      if (noneEl) noneEl.hidden = shown > 0;
+    });
+  }
+</script>

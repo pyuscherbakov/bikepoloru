@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { eventDateAttr, formatEventDate } from '../../lib/event-date.mjs';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news');
+  return news.map((item) => ({
+    params: { slug: item.id },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+const { data } = item;
+const { Content } = await render(item);
+
+// Следующий материал — предыдущий по времени: читатель пришёл из ленты и
+// логичнее вести его вглубь архива, а не по кругу.
+const older = (await getCollection('news'))
+  .filter((other) => other.data.date.valueOf() < data.date.valueOf())
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [previous] = older;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: data.title,
+  description: data.description,
+  datePublished: eventDateAttr(data.date),
+  image: data.image ? new URL(data.image, Astro.site).href : undefined,
+  inLanguage: 'ru',
+};
+---
+
+<Base
+  title={`${data.title} — Новости`}
+  description={data.description}
+  image={data.image}
+  jsonLd={articleSchema}
+>
+  <article class="n-article">
+    <a class="ev-back" href="/news/">← Все новости</a>
+
+    <div class="n-top">
+      {data.tag && <span class="n-tag">{data.tag}</span>}
+      <span class="n-date">
+        <time datetime={eventDateAttr(data.date)}>
+          {formatEventDate(data.date)}
+        </time>
+      </span>
+    </div>
+
+    <h1>{data.title}</h1>
+    {data.description && <p class="lead">{data.description}</p>}
+
+    {
+      data.image && (
+        <img class="n-cover" src={data.image} alt={data.imageAlt ?? ''} />
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="pager" aria-label="Другие материалы">
+      <a href="/news/">
+        <span>← Новости</span>
+        <b>Все материалы</b>
+      </a>
+      {
+        previous && (
+          <a href={`/news/${previous.id}/`}>
+            <span>Предыдущий материал →</span>
+            <b>{previous.data.title}</b>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
