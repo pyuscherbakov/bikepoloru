@@ -18,7 +18,7 @@ city: Санкт-Петербург
 venue: Спортивный комплекс "Neva Arena"
 format: 3v3
 teams: "12"
-deadline: 2026-09-09
+deadline: 2026-12-05
 contact: "@George_HPL"
 ---
 Короткий анонс анонса турнира в декабре  
