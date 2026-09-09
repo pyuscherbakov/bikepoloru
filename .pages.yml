@@ -18,6 +18,12 @@ media:
     output: /news
     extensions: [jpg, jpeg, png, webp, avif]
 
+  - name: communities-media
+    label: Логотипы сообществ
+    input: public/communities
+    output: /communities
+    extensions: [jpg, jpeg, png, webp, avif, svg]
+
 content:
   - name: events
     label: Мероприятия
@@ -243,7 +249,7 @@ content:
         pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
 
       - name: name
-        label: Название лиги
+        label: Название сообщества
         type: string
         description: Если отличается от города, например «Московская лига байк-поло».
 
@@ -252,13 +258,25 @@ content:
         type: string
         description: Строкой, например «с 2012».
 
+      - name: logo
+        label: Логотип
+        type: image
+        options:
+          media: communities-media
+        description: Показывается в карточке сообщества. Без логотипа карточка обходится без него.
+
+      - name: logoAlt
+        label: Описание логотипа
+        type: string
+        description: Что изображено на логотипе — для незрячих читателей. Без логотипа не нужно.
+
       - name: venue
         label: Площадка
         type: string
         description: Где играют — название и адрес.
 
       - name: schedule
-        label: Катания
+        label: Тренировки
         type: string
         description: Когда собираются, например «Вт, Чт 19:00 · Сб 12:00».
 

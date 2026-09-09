@@ -104,12 +104,17 @@ const communities = defineCollection({
   loader: glob({ pattern: '*.md', base: './communities' }),
   schema: z.object({
     city: z.string(),
-    /** Название лиги или команды, если оно отличается от города. */
+    /** Название сообщества, если оно отличается от города. */
     name: z.string().optional(),
     /** Год основания строкой: «с 2012». */
     since: z.string().optional(),
-    /** Где играют и когда собираются. */
+    /** Логотип сообщества для карточки. */
+    logo: publicImage.optional(),
+    /** Описание логотипа для незрячих; если не задано — картинка декоративная. */
+    logoAlt: z.string().optional(),
+    /** Где играют. */
     venue: z.string().optional(),
+    /** Когда тренируются, например «Вт, Чт 19:00 · Сб 12:00». */
     schedule: z.string().optional(),
     /** Контакт для новичка: телеграм-ник, почта — что угодно строкой. */
     contact: z.string().optional(),

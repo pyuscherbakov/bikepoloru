@@ -75,6 +75,16 @@ const cards = await Promise.all(
               data-search={`${item.data.city} ${item.data.name ?? ''}`.toLowerCase()}
             >
               <div class="c-city">
+                {item.data.logo && (
+                  <img
+                    class="c-logo"
+                    src={item.data.logo}
+                    alt={item.data.logoAlt ?? ''}
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                  />
+                )}
                 <h2>{item.data.city}</h2>
                 {item.data.since && (
                   <span class="since">{item.data.since}</span>
@@ -95,7 +105,7 @@ const cards = await Promise.all(
                 )}
                 {item.data.schedule && (
                   <div class="c-row">
-                    <dt>Катания</dt>
+                    <dt>Тренировки</dt>
                     <dd class="mono">{item.data.schedule}</dd>
                   </div>
                 )}
