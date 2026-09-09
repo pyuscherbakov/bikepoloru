@@ -37,10 +37,11 @@ const allSchemas = [
 
 // Активный пункт навигации по текущему пути.
 const path = Astro.url.pathname;
-const isGlossary = path.startsWith('/rules/glossary');
 const isPdf = path.startsWith('/rules/pdf');
-const isRules =
-  !isGlossary && !isPdf && (path === '/rules' || path.startsWith('/rules/'));
+// Глоссарий своего пункта в шапке не имеет — он живёт в сайдбаре правил,
+// поэтому на его странице подсвечиваем «Правила»: иначе на этом экране не
+// горел бы ни один раздел и было бы непонятно, где ты.
+const isRules = !isPdf && (path === '/rules' || path.startsWith('/rules/'));
 const isEvents = path.startsWith('/events');
 const isNews = path.startsWith('/news');
 const isCommunities = path.startsWith('/communities');
@@ -170,10 +171,6 @@ const ogImage = new URL(image, Astro.site).href;
           >
           <a href="/events/" class={isEvents ? 'is-active' : undefined}
             >Мероприятия</a
-          >
-          <a
-            href="/rules/glossary/"
-            class={isGlossary ? 'is-active' : undefined}>Глоссарий</a
           >
           <a href="/rules/pdf/" class={isPdf ? 'is-active' : undefined}>PDF</a>
         </nav>
