@@ -3,11 +3,7 @@ import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
 import NewsCard from '../components/NewsCard.astro';
 import { getCollection } from 'astro:content';
-import { getRuleSections } from '../lib/rules';
 import { eventEndDay, todayInMoscow } from '../lib/event-date.mjs';
-import { plural } from '../lib/plural.mjs';
-
-const sections = await getRuleSections();
 
 // Как и на /events, разбиение по датам запекается при сборке — просроченные
 // карточки дополнительно убирает скрипт ниже.
@@ -20,25 +16,6 @@ const upcoming = (await getCollection('events'))
 const latestNews = (await getCollection('news')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-
-const communities = await getCollection('communities');
-
-// Показываем только те цифры, которые есть о чём сказать: «0 городов» на
-// главной выглядит хуже, чем отсутствие строки.
-const stats = [
-  communities.length > 0 && {
-    value: communities.length,
-    label: plural(communities.length, 'город', 'города', 'городов'),
-  },
-  upcoming.length > 0 && {
-    value: upcoming.length,
-    label: `${plural(upcoming.length, 'турнир', 'турнира', 'турниров')} впереди`,
-  },
-  {
-    value: sections.length,
-    label: `${plural(sections.length, 'раздел', 'раздела', 'разделов')} правил`,
-  },
-].filter((stat) => stat !== false);
 ---
 
 <Base
@@ -47,10 +24,9 @@ const stats = [
 >
   <section class="s-hero">
     <p class="hero-eyebrow">Байк-поло в России</p>
-    <h1>Хардкорт-<em>байк-поло</em>: правила, турниры и сообщества</h1>
+    <h1>Байк-<em>поло</em></h1>
     <p>
-      Три игрока в команде, велосипед, клюшка и мяч на площадке с бортами. Здесь
-      — календарь турниров, новости дисциплины, контакты сообществ по городам и
+      Календарь турниров, новости дисциплины, контакты сообществ по городам и
       полный перевод официальных правил <a
         href="https://www.eurobikepolo.com/"
         target="_blank"
@@ -60,16 +36,6 @@ const stats = [
     <div class="hero-actions">
       <a class="btn" href="/rules/">Читать правила</a>
       <a class="btn btn-ghost" href="/events/">Календарь турниров</a>
-    </div>
-    <div class="hero-stats">
-      {
-        stats.map((stat) => (
-          <div>
-            <b>{stat.value}</b>
-            <span>{stat.label}</span>
-          </div>
-        ))
-      }
     </div>
   </section>
 

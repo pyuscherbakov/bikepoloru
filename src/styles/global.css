@@ -1187,7 +1187,6 @@ mark.hl {
   font-size: clamp(2.3rem, 6vw, var(--fs-3xl));
   font-weight: 700;
   letter-spacing: -0.03em;
-  max-width: 20ch;
   margin: 0;
 }
 /* Акцентом выделяем только одно слово в заголовке — цвет в интерфейсе
@@ -1200,7 +1199,6 @@ mark.hl {
   margin-top: var(--sp-5);
   color: var(--text-soft);
   font-size: var(--fs-md);
-  max-width: 58ch;
 }
 
 .hero-eyebrow {
@@ -1220,23 +1218,6 @@ mark.hl {
   height: 2px;
   background: var(--accent);
   display: inline-block;
-}
-
-.hero-stats {
-  margin-top: var(--sp-10);
-  display: flex;
-  gap: var(--sp-10);
-  flex-wrap: wrap;
-}
-.hero-stats b {
-  display: block;
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  font-family: var(--font-mono);
-}
-.hero-stats span {
-  font-size: var(--fs-sm);
-  color: var(--text-faint);
 }
 
 .s-block {
@@ -1956,9 +1937,6 @@ mark.hl {
   .n-grid,
   .c-grid {
     grid-template-columns: 1fr;
-  }
-  .hero-stats {
-    gap: var(--sp-6);
   }
 }
 
