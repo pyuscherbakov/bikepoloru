@@ -7,6 +7,8 @@ city: Москва
 format: 2v2
 fee: 500 ₽ с человека
 contact: '@gr_pyatka'
+image: /events/dvoyni4ok_2026.jpg
+imageAlt: 'Афиша турнира Dvoyni4ok 2026: коробка с красным покрытием на фоне многоэтажки, клюшки и мяч. Москва, 5 сентября'
 ---
 
 [Регистрация на poloperator](https://poloperator.com/en/tournament/dvoyni4ok-2026-moscow-2026?tab=info)
