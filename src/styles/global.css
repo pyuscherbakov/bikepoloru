@@ -1417,6 +1417,15 @@ mark.hl {
   align-items: baseline;
   gap: 10px;
 }
+.c-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  object-fit: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  align-self: center;
+}
 .c-city h2 {
   font-size: var(--fs-md);
   letter-spacing: -0.015em;
