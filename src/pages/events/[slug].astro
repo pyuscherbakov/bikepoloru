@@ -63,12 +63,17 @@ if (data.deadline) {
     mono: true,
   });
 }
+// Контакт обычно идёт подписью под организатором, но у анонса может быть
+// только он — тогда показываем отдельной строкой, иначе связаться было бы не с
+// кем при заполненном поле.
 if (data.organizer) {
   meta.push({
     term: 'Организатор',
     value: data.organizer,
     sub: data.contact,
   });
+} else if (data.contact) {
+  meta.push({ term: 'Контакт', value: data.contact, mono: true });
 }
 
 // Следующий турнир — ближайший из предстоящих, кроме текущего.
