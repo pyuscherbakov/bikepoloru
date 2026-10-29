@@ -4,6 +4,7 @@ slug: ufa
 name: Bike polo Ufa
 since: "2026"
 logo: /communities/728226022_18139336555484555_4061736190673980482_n.jpg
+venue: Уфа, постоянной площадки нету
 contact: "telegram: @garyd62"
 links:
   - label: Instagram
