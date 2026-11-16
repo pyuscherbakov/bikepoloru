@@ -294,7 +294,8 @@ content:
       - name: contact
         label: Контакт
         type: string
-        description: Куда написать новичку — телеграм-ник или почта.
+        required: true
+        description: Ник, почта или ссылка на канал — куда написать новичку.
 
       - name: links
         label: Соцсети

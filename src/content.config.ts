@@ -121,8 +121,12 @@ const communities = defineCollection({
     venue: z.string().optional(),
     /** Когда тренируются, например «Вт, Чт 19:00 · Сб 12:00». */
     schedule: z.string().optional(),
-    /** Контакт для новичка: телеграм-ник, почта — что угодно строкой. */
-    contact: z.string().optional(),
+    /**
+     * Контакт для новичка: телеграм-ник, почта или ссылка на канал строкой.
+     * Обязателен — карточка без контакта новичку бесполезна. Полный
+     * http(s)-адрес в карточке становится ссылкой.
+     */
+    contact: z.string(),
     links: z
       .array(z.object({ label: z.string(), href: externalLink }))
       .optional(),

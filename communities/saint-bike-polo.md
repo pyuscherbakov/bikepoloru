@@ -5,6 +5,7 @@ name: Saint bike polo
 since: "2011"
 venue: Санкт-Петербург, ул. Наличная, 5
 schedule: Вт, Чт 19:00 · ВС 13:00
+contact: https://t.me/saintbikepolo
 links:
   - label: Telegram канал
     href: https://t.me/saintbikepolo

@@ -4,6 +4,7 @@ slug: bpm
 name: Bike polo Moscow
 since: "2017"
 venue: Москва, Нагатинский бульвар, 10А
+contact: https://t.me/bikepolomosc0w
 links:
   - label: Telegram канал
     href: https://t.me/bikepolomosc0w
