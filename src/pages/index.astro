@@ -82,7 +82,7 @@ const communities = (await getCollection('communities')).sort((a, b) =>
           <h2>Сообщества</h2>
           <a href="/communities/">Все сообщества →</a>
         </div>
-        <div class="ev-cities" aria-label="Города">
+        <div class="ev-cities" role="group" aria-label="Города">
           {communities.map((item) => (
             <a class="ev-city" href={`/communities/#${item.id}`}>
               {item.data.city}
