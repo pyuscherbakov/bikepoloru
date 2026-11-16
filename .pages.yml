@@ -198,8 +198,19 @@ content:
         label: Рубрика
         type: select
         options:
-          values: [Правила, Новости, Байкчеки, Мероприятия]
+          values: [Правила, Байкчеки]
         description: Показывается плашкой в карточке и работает фильтром в списке.
+
+      # Привязка к турниру делает новость итогами: рубрика «Итоги» ставится
+      # сама, а на странице турнира появляется ссылка на этот материал.
+      - name: event
+        label: Итоги турнира
+        type: reference
+        options:
+          collection: events
+          value: '{fields.slug}'
+          label: '{fields.title}'
+        description: Только для новости с итогами. Анонсы и переносы правьте в самом турнире.
 
       - name: description
         label: Лид

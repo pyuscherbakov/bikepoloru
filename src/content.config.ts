@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 import { parseEventDate } from './lib/event-date.mjs';
@@ -85,6 +85,11 @@ const news = defineCollection({
     /** Рубрика для плашки и фильтра. Строка, а не список: новые рубрики
         должны заводиться из редактора, без правки схемы. */
     tag: z.string().optional(),
+    /** Турнир, итоги которого подводит новость. Только для новости с
+        итогами: рубрика «Итоги» и ссылка со страницы турнира берутся отсюда.
+        О несуществующем турнире Astro пишет ошибку в лог, но сборку не
+        останавливает. */
+    event: reference('events').optional(),
     /** Лид под заголовком; он же уходит в карточку и в превью для соцсетей. */
     description: z.string().optional(),
     image: publicImage.optional(),

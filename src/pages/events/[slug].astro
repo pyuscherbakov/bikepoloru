@@ -11,6 +11,7 @@ import {
   formatEventRange,
   todayInMoscow,
 } from '../../lib/event-date.mjs';
+import { latestResults } from '../../lib/portal.mjs';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
@@ -84,6 +85,9 @@ const [nextEvent] = (await getCollection('events'))
       eventEndDay(other.data.date, other.data.endDate) >= today,
   )
   .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+
+// Итоги — самая свежая новость, привязанная к этому турниру полем `event`.
+const results = latestResults(await getCollection('news'), item.id);
 
 const eventSchema = {
   '@context': 'https://schema.org',
@@ -166,6 +170,17 @@ const eventSchema = {
                 </div>
               ))}
             </div>
+          </>
+        )
+      }
+
+      {
+        results && (
+          <>
+            <h2 class="section-title">Итоги</h2>
+            <p>
+              <a href={`/news/${results.id}/`}>{results.data.title} →</a>
+            </p>
           </>
         )
       }

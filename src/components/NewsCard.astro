@@ -2,6 +2,7 @@
 // Карточка новости: лента /news/ и блок на главной.
 import type { CollectionEntry } from 'astro:content';
 import { formatEventDate } from '../lib/event-date.mjs';
+import { newsRubric } from '../lib/portal.mjs';
 
 interface Props {
   item: CollectionEntry<'news'>;
@@ -9,11 +10,14 @@ interface Props {
 
 const { item } = Astro.props;
 const { data } = item;
+// Рубрика — не всегда `tag`: у новости с итогами турнира она выводится из
+// привязки к турниру.
+const rubric = newsRubric(data);
 ---
 
-<article class="n-card" data-news-card data-tag={data.tag}>
+<article class="n-card" data-news-card data-tag={rubric}>
   <div class="n-top">
-    {data.tag && <span class="n-tag">{data.tag}</span>}
+    {rubric && <span class="n-tag">{rubric}</span>}
     <span class="n-date">{formatEventDate(data.date)}</span>
   </div>
   <h3><a href={`/news/${item.id}/`}>{data.title}</a></h3>
