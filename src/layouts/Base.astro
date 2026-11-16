@@ -44,6 +44,7 @@ const isRules = path === '/rules' || path.startsWith('/rules/');
 const isEvents = path.startsWith('/events');
 const isNews = path.startsWith('/news');
 const isCommunities = path.startsWith('/communities');
+const isStart = path.startsWith('/start');
 
 // Абсолютные URL для canonical и шеринга. Astro.site задан в astro.config.mjs.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -161,6 +162,9 @@ const ogImage = new URL(image, Astro.site).href;
           </span>
         </a>
         <nav class="nav">
+          <a href="/start/" class={isStart ? 'is-active' : undefined}
+            >Как начать</a
+          >
           <a href="/events/" class={isEvents ? 'is-active' : undefined}
             >Турниры</a
           >

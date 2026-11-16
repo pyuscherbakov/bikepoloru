@@ -7,7 +7,7 @@
 
 media:
   - name: events-media
-    label: Афиши мероприятий
+    label: Афиши турниров
     input: public/events
     output: /events
     extensions: [jpg, jpeg, png, webp, avif]
@@ -26,7 +26,7 @@ media:
 
 content:
   - name: events
-    label: Мероприятия
+    label: Турниры
     type: collection
     path: events
     filename: '{fields.slug}.md'
@@ -210,7 +210,7 @@ content:
           collection: events
           value: '{fields.slug}'
           label: '{fields.title}'
-        description: Только для новости с итогами. Анонсы и переносы правьте в самом турнире.
+        description: Только для новости с итогами. Анонсы и переносы правьте в самом турнире. Рубрика «Итоги» ставится сама.
 
       - name: description
         label: Лид
@@ -315,3 +315,21 @@ content:
         label: Описание
         type: rich-text
         description: 'Пара фраз о сообществе: формат катаний, есть ли клюшки для новичков.'
+
+  # Одна страница, а не список: `type: file` открывает в редакторе сразу её.
+  - name: start
+    label: Как начать
+    type: file
+    path: start/start.md
+    format: yaml-frontmatter
+    fields:
+      - { name: title, label: Заголовок, type: string, required: true }
+      - name: teaser
+        label: Коротко для главной
+        type: text
+        required: true
+        description: 2–3 фразы для блока «Впервые?» на главной.
+      - name: body
+        label: Текст страницы
+        type: rich-text
+        description: Ссылки на правила пишите абсолютными — /rules/section-1-...

@@ -129,4 +129,17 @@ const communities = defineCollection({
   }),
 });
 
-export const collections = { rules, events, news, communities };
+// «Как начать» — одна страница, а не лента: коллекция из единственного файла.
+// Тизер показывается на главной, поэтому пустым быть не может — иначе там
+// остался бы заголовок с кнопками без текста.
+const start = defineCollection({
+  loader: glob({ pattern: 'start.md', base: './start' }),
+  schema: z.object({
+    title: z.string(),
+    teaser: z
+      .string()
+      .min(1, { message: 'тизер для главной не может быть пустым' }),
+  }),
+});
+
+export const collections = { rules, events, news, communities, start };
