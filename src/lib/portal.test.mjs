@@ -31,12 +31,16 @@ const news = [
 ];
 assert.equal(latestResults(news, 'dv')?.id, 'b');
 assert.equal(latestResults(news, 'krov'), undefined);
+// Порядок во входном списке не важен: свежие первыми — победитель тот же.
+assert.equal(latestResults([...news].reverse(), 'dv')?.id, 'b');
 
 // Ссылкой делаем только полный http(s)-адрес, остальное — просто текст.
 assert.equal(
   contactHref('https://t.me/saintbikepolo'),
   'https://t.me/saintbikepolo',
 );
+// Схему в адресе регистр не меняет.
+assert.equal(contactHref('HTTPS://t.me/x'), 'HTTPS://t.me/x');
 assert.equal(contactHref('@Eksso'), undefined);
 assert.equal(contactHref('t.me/x'), undefined);
 assert.equal(contactHref('mail@example.com'), undefined);

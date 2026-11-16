@@ -48,5 +48,5 @@ export function latestResults(news, eventId) {
  * без схемы получилась бы относительная ссылка на несуществующую страницу.
  */
 export function contactHref(contact) {
-  return /^https?:\/\//.test(contact) ? contact : undefined;
+  return /^https?:\/\//i.test(contact) ? contact : undefined;
 }
