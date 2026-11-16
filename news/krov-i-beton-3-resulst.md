@@ -2,7 +2,7 @@
 title: Турнир "Кровь и бетон 3" пройден!
 slug: krov-i-beton-3-resulst
 date: 2026-09-25
-tag: Новости
+event: krov-i-beton-3
 description: Результаты турнира "Кровь и бетон 3"
 image: /news/photo_2026-09-20_21-33-23.jpg
 ---
