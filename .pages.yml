@@ -1,13 +1,15 @@
-# Конфигурация Pages CMS (pagescms.org) — визуальный редактор анонсов.
-# Редактор правит `events/*.md` коммитами в репозиторий; сборку и валидацию
-# по-прежнему делает Astro (схема — src/content.config.ts).
+# Конфигурация Pages CMS (pagescms.org) — визуальный редактор контента.
+# Редактор правит турниры (`events/`), новости (`news/`), сообщества
+# (`communities/`) и страницу «Как начать» (`start/start.md`) коммитами в
+# репозиторий; сборку и валидацию по-прежнему делает Astro (схема —
+# src/content.config.ts).
 #
 # Правила (`rules/*.md`) сюда намеренно не подключены: их нумерация, якоря и
 # перелинковка держатся на формате исходника, редактор бы его ломал.
 
 media:
   - name: events-media
-    label: Афиши мероприятий
+    label: Афиши турниров
     input: public/events
     output: /events
     extensions: [jpg, jpeg, png, webp, avif]
@@ -26,7 +28,7 @@ media:
 
 content:
   - name: events
-    label: Мероприятия
+    label: Турниры
     type: collection
     path: events
     filename: '{fields.slug}.md'
@@ -82,7 +84,7 @@ content:
         type: string
         description: Город и площадка, например «Москва, Нагатинский бульвар, 10А»
 
-      # Город отдельным полем: по нему в списке мероприятий строятся кнопки
+      # Город отдельным полем: по нему в списке турниров строятся кнопки
       # фильтра. Без него турнир виден только в «Все города».
       - name: city
         label: Город
@@ -198,8 +200,19 @@ content:
         label: Рубрика
         type: select
         options:
-          values: [Правила, Новости, Байкчеки, Мероприятия]
+          values: [Правила, Байкчеки]
         description: Показывается плашкой в карточке и работает фильтром в списке.
+
+      # Привязка к турниру делает новость итогами: рубрика «Итоги» ставится
+      # сама, а на странице турнира появляется ссылка на этот материал.
+      - name: event
+        label: Итоги турнира
+        type: reference
+        options:
+          collection: events
+          value: '{fields.slug}'
+          label: '{fields.title}'
+        description: Только для новости с итогами. Анонсы и переносы правьте в самом турнире. Рубрика «Итоги» ставится сама.
 
       - name: description
         label: Лид
@@ -283,7 +296,8 @@ content:
       - name: contact
         label: Контакт
         type: string
-        description: Куда написать новичку — телеграм-ник или почта.
+        required: true
+        description: Ник, почта или ссылка на канал — куда написать новичку.
 
       - name: links
         label: Соцсети
@@ -304,3 +318,21 @@ content:
         label: Описание
         type: rich-text
         description: 'Пара фраз о сообществе: формат катаний, есть ли клюшки для новичков.'
+
+  # Одна страница, а не список: `type: file` открывает в редакторе сразу её.
+  - name: start
+    label: Как начать
+    type: file
+    path: start/start.md
+    format: yaml-frontmatter
+    fields:
+      - { name: title, label: Заголовок, type: string, required: true }
+      - name: teaser
+        label: Коротко для главной
+        type: text
+        required: true
+        description: 2–3 фразы для блока «Впервые?» на главной.
+      - name: body
+        label: Текст страницы
+        type: rich-text
+        description: Ссылки на правила пишите абсолютными — /rules/section-1-...

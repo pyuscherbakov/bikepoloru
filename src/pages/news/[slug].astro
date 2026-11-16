@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import { eventDateAttr, formatEventDate } from '../../lib/event-date.mjs';
+import { newsRubric } from '../../lib/portal.mjs';
 
 export async function getStaticPaths() {
   const news = await getCollection('news');
@@ -14,6 +15,17 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const { data } = item;
 const { Content } = await render(item);
+const rubric = newsRubric(data);
+
+// Новость с итогами ведёт обратно на свой турнир. О битой ссылке Astro только
+// пишет в лог и собирает дальше, поэтому роняем сборку сами: иначе новость
+// молча осталась бы без турнира, а турнир — без итогов.
+const tournament = data.event ? await getEntry(data.event) : undefined;
+if (data.event && !tournament) {
+  throw new Error(
+    `новость «${item.id}» ссылается на несуществующий турнир «${data.event.id}» (поле event)`,
+  );
+}
 
 // Следующий материал — предыдущий по времени: читатель пришёл из ленты и
 // логичнее вести его вглубь архива, а не по кругу.
@@ -43,7 +55,7 @@ const articleSchema = {
     <a class="ev-back" href="/news/">← Все новости</a>
 
     <div class="n-top">
-      {data.tag && <span class="n-tag">{data.tag}</span>}
+      {rubric && <span class="n-tag">{rubric}</span>}
       <span class="n-date">
         <time datetime={eventDateAttr(data.date)}>
           {formatEventDate(data.date)}
@@ -53,6 +65,14 @@ const articleSchema = {
 
     <h1>{data.title}</h1>
     {data.description && <p class="lead">{data.description}</p>}
+    {
+      tournament && (
+        <p>
+          Турнир:{' '}
+          <a href={`/events/${tournament.id}/`}>{tournament.data.title} →</a>
+        </p>
+      )
+    }
 
     {
       data.image && (

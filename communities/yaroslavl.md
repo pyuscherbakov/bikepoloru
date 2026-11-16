@@ -3,6 +3,7 @@ city: Ярославль
 slug: yaroslavl
 name: Yaroslavl' Bike Polo
 since: "2026"
+contact: https://t.me/bpyaroslavl1
 logo: /communities/photo_2026-10-03_03-44-27.jpg
 links:
   - label: Telegram канал

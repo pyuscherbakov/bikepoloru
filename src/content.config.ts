@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 import { parseEventDate } from './lib/event-date.mjs';
@@ -55,7 +55,7 @@ const events = defineCollection({
     // странице турнира складывается только из тех, что заданы.
     /** Формат игры для плашки в карточке, например «3v3 · Open». */
     format: z.string().optional(),
-    /** Город отдельным полем: по нему строится фильтр в списке мероприятий. */
+    /** Город отдельным полем: по нему строится фильтр в списке турниров. */
     city: z.string().optional(),
     /** Площадка («Скейт-парк „Садовники“»); адрес остаётся в `location`. */
     venue: z.string().optional(),
@@ -85,6 +85,11 @@ const news = defineCollection({
     /** Рубрика для плашки и фильтра. Строка, а не список: новые рубрики
         должны заводиться из редактора, без правки схемы. */
     tag: z.string().optional(),
+    /** Турнир, итоги которого подводит новость. Только для новости с
+        итогами: рубрика «Итоги» и ссылка со страницы турнира берутся отсюда.
+        Сам Astro о несуществующем турнире лишь пишет в лог — сборку роняет
+        проверка на странице новости (`news/[slug].astro`). */
+    event: reference('events').optional(),
     /** Лид под заголовком; он же уходит в карточку и в превью для соцсетей. */
     description: z.string().optional(),
     image: publicImage.optional(),
@@ -116,12 +121,32 @@ const communities = defineCollection({
     venue: z.string().optional(),
     /** Когда тренируются, например «Вт, Чт 19:00 · Сб 12:00». */
     schedule: z.string().optional(),
-    /** Контакт для новичка: телеграм-ник, почта — что угодно строкой. */
-    contact: z.string().optional(),
+    /**
+     * Контакт для новичка: телеграм-ник, почта или ссылка на канал строкой.
+     * Обязателен — карточка без контакта новичку бесполезна. Полный
+     * http(s)-адрес в карточке становится ссылкой.
+     */
+    contact: z
+      .string()
+      .trim()
+      .min(1, { message: 'контакт сообщества не может быть пустым' }),
     links: z
       .array(z.object({ label: z.string(), href: externalLink }))
       .optional(),
   }),
 });
 
-export const collections = { rules, events, news, communities };
+// «Как начать» — одна страница, а не лента: коллекция из единственного файла.
+// Тизер показывается на главной, поэтому пустым быть не может — иначе там
+// остался бы заголовок с кнопками без текста.
+const start = defineCollection({
+  loader: glob({ pattern: 'start.md', base: './start' }),
+  schema: z.object({
+    title: z.string(),
+    teaser: z
+      .string()
+      .min(1, { message: 'тизер для главной не может быть пустым' }),
+  }),
+});
+
+export const collections = { rules, events, news, communities, start };

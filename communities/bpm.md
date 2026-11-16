@@ -5,6 +5,7 @@ name: Bike polo Moscow
 since: "2017"
 logo: /communities/photo_2021-08-17_15-46-04.jpg
 venue: Москва, Нагатинский бульвар, 10А
+contact: https://t.me/bikepolomosc0w
 links:
   - label: Telegram канал
     href: https://t.me/bikepolomosc0w

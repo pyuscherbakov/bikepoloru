@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import { plural } from '../../lib/plural.mjs';
+import { contactHref } from '../../lib/portal.mjs';
 
 const communities = (await getCollection('communities')).sort((a, b) =>
   a.data.city.localeCompare(b.data.city, 'ru'),
@@ -14,6 +15,8 @@ const cards = await Promise.all(
   communities.map(async (item) => ({
     item,
     Content: (await render(item)).Content,
+    // Полный http(s)-адрес контакта рисуем ссылкой, остальное — текстом.
+    contactUrl: contactHref(item.data.contact),
   })),
 );
 ---
@@ -29,6 +32,7 @@ const cards = await Promise.all(
       Локальные команды и лиги по городам: где играют, когда собираются и как с
       ними связаться. Новичкам почти везде дают клюшку на пробу.
     </p>
+    <p>Впервые? <a href="/start/">Как начать →</a></p>
   </section>
 
   {
@@ -68,8 +72,9 @@ const cards = await Promise.all(
         </div>
 
         <div class="c-grid">
-          {cards.map(({ item, Content }) => (
+          {cards.map(({ item, Content, contactUrl }) => (
             <article
+              id={item.id}
               class="c-card"
               data-community
               data-search={`${item.data.city} ${item.data.name ?? ''}`.toLowerCase()}
@@ -109,12 +114,22 @@ const cards = await Promise.all(
                     <dd class="mono">{item.data.schedule}</dd>
                   </div>
                 )}
-                {item.data.contact && (
-                  <div class="c-row">
-                    <dt>Контакт</dt>
-                    <dd class="mono">{item.data.contact}</dd>
-                  </div>
-                )}
+                <div class="c-row">
+                  <dt>Контакт</dt>
+                  <dd class="mono">
+                    {contactUrl ? (
+                      <a
+                        href={contactUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {item.data.contact}
+                      </a>
+                    ) : (
+                      item.data.contact
+                    )}
+                  </dd>
+                </div>
               </dl>
 
               {item.data.links && item.data.links.length > 0 && (

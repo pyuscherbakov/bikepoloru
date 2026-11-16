@@ -6,6 +6,7 @@ since: "2011"
 logo: /communities/photo_2024-05-29_17-34-32.jpg
 venue: Санкт-Петербург, ул. Наличная, 5
 schedule: Вт, Чт 19:00 · ВС 13:00
+contact: https://t.me/saintbikepolo
 links:
   - label: Telegram канал
     href: https://t.me/saintbikepolo

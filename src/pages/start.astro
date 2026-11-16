@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+
+// Страница — один файл `start/start.md`, который правится в Pages CMS.
+// Если его удалить или переименовать, роняем сборку с понятным сообщением:
+// иначе упал бы `render()` с ошибкой про `undefined`.
+const entry = await getEntry('start', 'start');
+if (!entry) {
+  throw new Error('не найден файл start/start.md — страница «Как начать»');
+}
+
+const { data } = entry;
+const { Content } = await render(entry);
+---
+
+<Base
+  title={`${data.title} — байк-поло для новичков`}
+  description={data.teaser}
+>
+  <article class="n-article">
+    <h1>{data.title}</h1>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn" href="/communities/">Найти сообщество в своём городе →</a>
+    </div>
+  </article>
+</Base>

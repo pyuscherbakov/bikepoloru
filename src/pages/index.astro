@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EventCard from '../components/EventCard.astro';
 import NewsCard from '../components/NewsCard.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { eventEndDay, todayInMoscow } from '../lib/event-date.mjs';
 
 // Как и на /events, разбиение по датам запекается при сборке — просроченные
@@ -15,6 +15,15 @@ const upcoming = (await getCollection('events'))
 
 const latestNews = (await getCollection('news')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Подводка для новичков берётся из `start/start.md`, чтобы её правили там же,
+// где и саму страницу «Как начать». Без файла упадёт сборка `/start/` с
+// понятной ошибкой, поэтому здесь просто не рисуем абзац.
+const start = await getEntry('start', 'start');
+
+const communities = (await getCollection('communities')).sort((a, b) =>
+  a.data.city.localeCompare(b.data.city, 'ru'),
 );
 ---
 
@@ -39,6 +48,51 @@ const latestNews = (await getCollection('news')).sort(
     </div>
   </section>
 
+  <section class="s-block">
+    <div class="s-head">
+      <h2>Впервые слышите про байк-поло?</h2>
+    </div>
+    {start && <p class="ev-lead">{start.data.teaser}</p>}
+    <div class="hero-actions">
+      <a class="btn" href="/start/">Как начать →</a>
+      <a class="btn btn-ghost" href="/communities/">Где играть рядом</a>
+    </div>
+  </section>
+
+  {
+    upcoming.length > 0 && (
+      <section class="s-block" data-upcoming-block>
+        <div class="s-head">
+          <h2>Ближайшие турниры</h2>
+          <a href="/events/">Все турниры →</a>
+        </div>
+        <div class="ev-grid">
+          {upcoming.slice(0, 3).map((item) => (
+            <EventCard item={item} today={today} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    communities.length > 0 && (
+      <section class="s-block">
+        <div class="s-head">
+          <h2>Сообщества</h2>
+          <a href="/communities/">Все сообщества →</a>
+        </div>
+        <div class="ev-cities" role="group" aria-label="Города">
+          {communities.map((item) => (
+            <a class="ev-city" href={`/communities/#${item.id}`}>
+              {item.data.city}
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
   {
     latestNews.length > 0 && (
       <section class="s-block">
@@ -55,40 +109,16 @@ const latestNews = (await getCollection('news')).sort(
     )
   }
 
-  {
-    upcoming.length > 0 && (
-      <section class="s-block" data-upcoming-block>
-        <div class="s-head">
-          <h2>Ближайшие турниры</h2>
-          <a href="/events/">Все мероприятия →</a>
-        </div>
-        <div class="ev-grid">
-          {upcoming.slice(0, 3).map((item) => (
-            <EventCard item={item} today={today} compact />
-          ))}
-        </div>
-      </section>
-    )
-  }
-
   <section class="s-block">
     <div class="s-head">
-      <h2>Где и как играть</h2>
+      <h2>Правила</h2>
     </div>
     <div class="h-tiles">
-      <a class="h-tile" href="/communities/">
-        <h3>Сообщества по городам</h3>
+      <a class="h-tile" href="/rules/">
+        <h3>Читать правила</h3>
         <p>
-          Площадки, расписание игр и контакты локальных сообществ — куда
-          написать, если хочется поиграть.
-        </p>
-        <span class="go">Открыть →</span>
-      </a>
-      <a class="h-tile" href="/rules/section-1-teams-players-and-equipment/">
-        <h3>Правила и экипировка</h3>
-        <p>
-          Что нужно для первого выхода на корт и как устроена игра по правилам
-          EHBA.
+          Полный перевод официальных правил EHBA: команды и экипировка, ход
+          игры, фолы и судейство.
         </p>
         <span class="go">Читать →</span>
       </a>
@@ -100,6 +130,14 @@ const latestNews = (await getCollection('news')).sort(
     </div>
   </section>
 </Base>
+
+<style>
+  /* Города — ссылки в виде кнопок фильтра с /events/; подчёркивание им ни к
+     чему. */
+  .ev-city:hover {
+    text-decoration: none;
+  }
+</style>
 
 <script>
   import { todayInMoscow } from '../lib/event-date.mjs';

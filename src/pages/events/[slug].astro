@@ -11,6 +11,7 @@ import {
   formatEventRange,
   todayInMoscow,
 } from '../../lib/event-date.mjs';
+import { latestResults } from '../../lib/portal.mjs';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
@@ -85,6 +86,9 @@ const [nextEvent] = (await getCollection('events'))
   )
   .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 
+// Итоги — самая свежая новость, привязанная к этому турниру полем `event`.
+const results = latestResults(await getCollection('news'), item.id);
+
 const eventSchema = {
   '@context': 'https://schema.org',
   '@type': 'Event',
@@ -108,7 +112,7 @@ const eventSchema = {
 ---
 
 <Base
-  title={`${data.title} — Мероприятия`}
+  title={`${data.title} — Турниры`}
   description={data.description}
   image={data.image}
   jsonLd={eventSchema}
@@ -123,7 +127,7 @@ const eventSchema = {
     }
 
     <div>
-      <a class="ev-back" href="/events/">← Все мероприятия</a>
+      <a class="ev-back" href="/events/">← Все турниры</a>
 
       <div class="ev-tags">
         <span class:list={['ev-status', `ev-status--${status}`]}>
@@ -170,10 +174,21 @@ const eventSchema = {
         )
       }
 
-      <nav class="pager" aria-label="Другие мероприятия">
+      {
+        results && (
+          <>
+            <h2 class="section-title">Итоги</h2>
+            <p>
+              <a href={`/news/${results.id}/`}>{results.data.title} →</a>
+            </p>
+          </>
+        )
+      }
+
+      <nav class="pager" aria-label="Другие турниры">
         <a href="/events/">
           <span>← Календарь</span>
-          <b>Все мероприятия</b>
+          <b>Все турниры</b>
         </a>
         {
           nextEvent && (
