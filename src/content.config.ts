@@ -126,7 +126,10 @@ const communities = defineCollection({
      * Обязателен — карточка без контакта новичку бесполезна. Полный
      * http(s)-адрес в карточке становится ссылкой.
      */
-    contact: z.string(),
+    contact: z
+      .string()
+      .trim()
+      .min(1, { message: 'контакт сообщества не может быть пустым' }),
     links: z
       .array(z.object({ label: z.string(), href: externalLink }))
       .optional(),
