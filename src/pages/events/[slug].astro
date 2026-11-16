@@ -112,7 +112,7 @@ const eventSchema = {
 ---
 
 <Base
-  title={`${data.title} — Мероприятия`}
+  title={`${data.title} — Турниры`}
   description={data.description}
   image={data.image}
   jsonLd={eventSchema}
@@ -127,7 +127,7 @@ const eventSchema = {
     }
 
     <div>
-      <a class="ev-back" href="/events/">← Все мероприятия</a>
+      <a class="ev-back" href="/events/">← Все турниры</a>
 
       <div class="ev-tags">
         <span class:list={['ev-status', `ev-status--${status}`]}>
@@ -185,10 +185,10 @@ const eventSchema = {
         )
       }
 
-      <nav class="pager" aria-label="Другие мероприятия">
+      <nav class="pager" aria-label="Другие турниры">
         <a href="/events/">
           <span>← Календарь</span>
-          <b>Все мероприятия</b>
+          <b>Все турниры</b>
         </a>
         {
           nextEvent && (

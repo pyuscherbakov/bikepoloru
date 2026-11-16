@@ -161,16 +161,16 @@ const ogImage = new URL(image, Astro.site).href;
           </span>
         </a>
         <nav class="nav">
-          <a href="/news/" class={isNews ? 'is-active' : undefined}>Новости</a>
+          <a href="/events/" class={isEvents ? 'is-active' : undefined}
+            >Турниры</a
+          >
           <a
             href="/communities/"
             class={isCommunities ? 'is-active' : undefined}>Сообщества</a
           >
           <a href="/rules/" class={isRules ? 'is-active' : undefined}>Правила</a
           >
-          <a href="/events/" class={isEvents ? 'is-active' : undefined}
-            >Мероприятия</a
-          >
+          <a href="/news/" class={isNews ? 'is-active' : undefined}>Новости</a>
         </nav>
         <button
           class="icon-btn theme-toggle"
