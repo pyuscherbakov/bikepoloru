@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ru" data-embedded="false">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Тест по правилам велополо EHBA: разберите нарушения, штрафы и спорные игровые эпизоды."
+    />
+    <title>Тест по правилам велополо</title>
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./questions.js" defer></script>
+    <script src="./diagrams.js" defer></script>
+    <script src="./scenes-crease.js" defer></script>
+    <script src="./scenes-contact.js" defer></script>
+    <script src="./scenes-mallet.js" defer></script>
+    <script src="./scenes-procedure.js" defer></script>
+    <script src="./scenes-sanction.js" defer></script>
+    <script src="./scenes-goals.js" defer></script>
+    <script src="./story-player.js" defer></script>
+    <script src="./lessons.js" defer></script>
+    <script src="./quiz.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="https://bike-polo.ru/">
+          <span class="brand__mark" aria-hidden="true">BP</span>
+          <span>Hardcourt Bikepolo<small>Россия</small></span>
+        </a>
+        <nav class="nav" aria-label="Разделы сайта">
+          <a href="https://bike-polo.ru/start/">Как начать</a>
+          <a href="https://bike-polo.ru/events/">Турниры</a>
+          <a href="https://bike-polo.ru/communities/">Сообщества</a>
+          <a
+            href="https://bike-polo.ru/rules/"
+            class="is-active"
+            aria-current="location"
+            >Правила</a
+          >
+          <a href="https://bike-polo.ru/news/">Новости</a>
+        </nav>
+        <button
+          class="icon-btn theme-toggle"
+          type="button"
+          aria-label="Переключить тему"
+        >
+          <span class="theme-glyph" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container quiz-page">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <nav class="breadcrumb" aria-label="Путь к странице">
+            <a href="https://bike-polo.ru/rules/">Правила EHBA</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Тест</span>
+          </nav>
+          <h1 id="page-title">Тест по правилам</h1>
+          <p class="intro-copy" id="intro-copy" hidden></p>
+        </div>
+        <div class="mode-control">
+          <div class="switch" role="group" aria-label="Режим теста">
+            <button type="button" data-mode="practice" aria-pressed="true">
+              Тренировка
+            </button>
+            <button type="button" data-mode="exam" aria-pressed="false">
+              Экзамен
+            </button>
+          </div>
+          <p id="mode-note" hidden>Разбор в конце экзамена</p>
+        </div>
+      </section>
+
+      <noscript
+        ><p class="notice">
+          Для прохождения теста включите JavaScript в браузере.
+        </p></noscript
+      >
+
+      <section id="progress" class="progress" aria-label="Ход теста" hidden>
+        <div class="progress-summary">
+          <div class="progress-controls">
+            <div
+              class="switch"
+              id="exam-format"
+              role="group"
+              aria-label="Формат экзамена"
+              hidden
+            >
+              <button type="button" data-format="mixed" aria-pressed="true">
+                6 билетов
+              </button>
+              <button type="button" data-format="all" aria-pressed="false">
+                Все 72 вопроса
+              </button>
+            </div>
+            <label class="ticket-picker" id="ticket-picker">
+              <span class="sr-only" id="ticket-label">Выберите тему</span>
+              <select id="ticket"></select>
+            </label>
+            <button
+              type="button"
+              id="all-navigation"
+              aria-expanded="false"
+              aria-controls="question-nav"
+              hidden
+            >
+              <span class="grid-icon" aria-hidden="true"></span>
+              <span id="navigation-label">Все номера</span>
+            </button>
+          </div>
+          <div class="progress-readout">
+            <span id="question-count"></span>
+            <span id="answered-count"></span>
+          </div>
+        </div>
+        <nav id="question-nav" class="question-nav" aria-label="Вопросы"></nav>
+      </section>
+
+      <details id="ticket-guide" class="ticket-guide" hidden>
+        <summary>Фол, штраф и отложенный штраф</summary>
+        <dl>
+          <div>
+            <dt>Фол</dt>
+            <dd>
+              Нарушение правила. Например, игрок пнул мяч ногой. Судья считает,
+              сколько нарушений совершил каждый игрок за матч.
+            </dd>
+          </div>
+          <div>
+            <dt>Штраф</dt>
+            <dd>
+              Наказание за нарушение. При потере владения мяч передают
+              сопернику. При малом или большом штрафе игрок временно выходит из
+              игры. Соперник может играть 3 на 2 до 30 секунд при малом штрафе
+              или минуту при большом.
+            </dd>
+          </div>
+          <div>
+            <dt>Отложенный штраф</dt>
+            <dd>
+              Судья заметил нарушение и даёт пострадавшей команде доиграть с
+              мячом. Штраф пока не отбывают. Если нарушители завладеют мячом,
+              судья свистит.
+            </dd>
+          </div>
+        </dl>
+      </details>
+
+      <section
+        id="question-view"
+        class="question-layout"
+        aria-labelledby="question-title"
+        hidden
+      >
+        <figure class="figure" id="episode" aria-label="Схема игрового эпизода">
+          <div class="diagram">
+            <canvas id="scene" width="720" height="440" role="img"></canvas>
+          </div>
+          <div class="scene-controls">
+            <button
+              type="button"
+              id="play-scene"
+              data-playing="true"
+              aria-controls="scene frames"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="11" fill="currentColor" />
+                <path class="play-icon" d="M9 6.7 17.5 12 9 17.3Z" />
+                <path class="pause-icon" d="M8 7h3v10H8zm5 0h3v10h-3z" />
+              </svg>
+              <span class="sr-only">Пауза</span>
+            </button>
+            <div id="frames" role="group" aria-label="Кадры эпизода">
+              <button type="button" data-frame="0" aria-pressed="false">
+                <b aria-hidden="true">1</b><span></span>
+              </button>
+              <button type="button" data-frame="1" aria-pressed="false">
+                <b aria-hidden="true">2</b><span></span>
+              </button>
+              <button type="button" data-frame="2" aria-pressed="true">
+                <b aria-hidden="true">3</b><span></span>
+              </button>
+            </div>
+          </div>
+          <figcaption class="diagram-caption">
+            <button type="button" id="key-frame" hidden></button>
+            <div class="caption-stack">
+              <p id="caption" aria-live="off" aria-atomic="true"></p>
+            </div>
+            <ul id="legend" class="legend" aria-label="Обозначения"></ul>
+          </figcaption>
+        </figure>
+
+        <div class="question-card">
+          <div class="question-text">
+            <p id="topic" class="topic"></p>
+            <h2 id="question-title" tabindex="-1"></h2>
+            <p id="prompt"></p>
+          </div>
+
+          <form id="answer-form">
+            <fieldset
+              id="answer-list"
+              aria-labelledby="question-title"
+              aria-describedby="prompt"
+            ></fieldset>
+            <div id="feedback" class="feedback" tabindex="-1" hidden>
+              <h3 id="feedback-title"></h3>
+              <p id="feedback-text"></p>
+              <dl class="ruling">
+                <div>
+                  <dt>Решение судьи</dt>
+                  <dd id="ruling-title"></dd>
+                </div>
+                <div>
+                  <dt>Что это значит</dt>
+                  <dd id="ruling-effect"></dd>
+                </div>
+              </dl>
+              <div
+                id="rule-links"
+                class="rule-links"
+                aria-label="Пункты правил"
+              ></div>
+              <button
+                type="button"
+                class="button button-quiet"
+                id="compare"
+                aria-haspopup="dialog"
+                aria-controls="study-viewer"
+                hidden
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="21"
+                  height="21"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4" />
+                </svg>
+                Сравнить ситуации
+              </button>
+            </div>
+            <div class="question-actions">
+              <button
+                type="button"
+                id="previous"
+                class="button button-quiet"
+                aria-label="Предыдущий вопрос"
+              >
+                ←
+              </button>
+              <button type="submit" id="check" class="button button-primary">
+                Проверить ответ <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                id="next"
+                class="button button-primary"
+                hidden
+              ></button>
+            </div>
+            <p id="form-message" class="form-message" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <dialog id="study-viewer" aria-labelledby="study-title">
+        <div class="study-top">
+          <h2 id="study-title"></h2>
+          <button
+            type="button"
+            id="close-study"
+            autofocus
+            aria-label="Закрыть сравнение"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M5 5l14 14m0-14L5 19" />
+            </svg>
+          </button>
+        </div>
+        <div class="study-layout">
+          <div class="study-figure">
+            <div class="diagram">
+              <canvas
+                id="study-scene"
+                role="img"
+                width="720"
+                height="440"
+              ></canvas>
+            </div>
+            <div class="study-legends">
+              <ul
+                id="study-legend"
+                class="legend"
+                aria-label="Обозначения"
+              ></ul>
+            </div>
+          </div>
+          <div class="study-content">
+            <div id="study-options"></div>
+            <div class="study-status">
+              <span id="study-origin"></span>
+              <button type="button" id="study-restore">Как в вопросе</button>
+            </div>
+            <div id="study-details" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        </div>
+      </dialog>
+
+      <section
+        id="result-view"
+        class="results"
+        aria-labelledby="result-title"
+        hidden
+      >
+        <div class="result-summary">
+          <h2 id="result-title" tabindex="-1">Результат</h2>
+          <p id="score" class="score"></p>
+          <p id="result-detail"></p>
+          <div class="result-actions">
+            <button
+              type="button"
+              id="retry-mistakes"
+              class="button button-primary"
+            >
+              Повторить ошибки
+            </button>
+            <button type="button" id="restart" class="button button-quiet">
+              Начать заново
+            </button>
+            <button type="button" id="next-ticket" class="button button-quiet">
+              Следующий билет →
+            </button>
+          </div>
+        </div>
+        <div class="result-review">
+          <h3>Разбор ответов</h3>
+          <ol id="result-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          <a href="https://bike-polo.ru/rules/"
+            >Официальные правила байк-поло (EHBA)</a
+          >, версия 230712 · перевод на русский.
+        </p>
+        <p class="site-footer__contacts">
+          Обратная связь:
+          <a
+            href="https://t.me/pavel_tws"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Telegram</a
+          >
+          · <a href="mailto:pyuscherbakov@gmail.com">pyuscherbakov@gmail.com</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
